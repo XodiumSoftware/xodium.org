@@ -2,9 +2,11 @@
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    Div, InteractiveElement, ParentElement, Stateful, StatefulInteractiveElement, Styled, div, px,
+    Bounds, Div, InteractiveElement, ParentElement, Pixels, Stateful, StatefulInteractiveElement,
+    Styled, Window, canvas, div, px,
 };
 
+use crate::components::ui::hatch;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 use crate::components::ui::icons::arrow_right::arrow_right;
 use crate::components::ui::icons::branch::branch;
@@ -140,6 +142,23 @@ enum TileKind {
 /// Tiles reserved in the Coming Soon half.
 const RESERVED_TILE_COUNT: usize = 3;
 
+/// Hatch pattern painted behind a half.
+#[derive(Clone, Copy)]
+enum Hatch {
+    /// A dot per cell of a square grid.
+    Dotted,
+    /// 45-degree lines.
+    Diagonal,
+}
+
+/// Paints `hatch` across the given bounds.
+fn paint_hatch(hatch: Hatch, bounds: Bounds<Pixels>, window: &mut Window) {
+    match hatch {
+        Hatch::Dotted => hatch::paint_dotted(bounds, hatch::STEP, window),
+        Hatch::Diagonal => hatch::paint_diagonal(bounds, hatch::STEP, window),
+    }
+}
+
 /// Hero band: two project halves side by side.
 pub(crate) fn hero() -> Div {
     div()
@@ -149,6 +168,7 @@ pub(crate) fn hero() -> Div {
             TileKind::Features,
             CADIOTHEKA_FEATURES,
             Some(CADIOTHEKA_VISIT),
+            Hatch::Dotted,
         ))
         .child(div().w(px(1.0)).bg(theme::RULE))
         .child(half(
@@ -156,6 +176,7 @@ pub(crate) fn hero() -> Div {
             TileKind::Reserved(RESERVED_TILE_COUNT),
             &[],
             None,
+            Hatch::Diagonal,
         ))
 }
 
@@ -168,10 +189,12 @@ fn half(
     tiles: TileKind,
     features: &'static [Feature],
     visit_href: Option<&'static str>,
+    hatch: Hatch,
 ) -> Stateful<Div> {
     div()
         .id(header.title)
         .group(header.title)
+        .relative()
         .border(px(1.0))
         .border_color(gpui::transparent_black())
         .flex_1()
@@ -186,6 +209,15 @@ fn half(
         .when_some(visit_href, |this, href| {
             this.on_click(|_, _, cx| cx.open_url(href))
         })
+        .child(
+            div().absolute().top_0().left_0().size_full().child(
+                canvas(
+                    move |bounds, _, _| bounds,
+                    move |bounds, _, window, _| paint_hatch(hatch, bounds, window),
+                )
+                .size_full(),
+            ),
+        )
         .child(header_row(header, visit_href.is_some()))
         .child(
             div()
@@ -225,13 +257,18 @@ fn header_row(header: &HalfHeader, links: bool) -> Div {
                                 .font_weight(gpui::FontWeight::SEMIBOLD)
                                 .child(header.title),
                         )
-                        .children(links.then(|| {
-                            arrow_ne_right(TITLE_ARROW_SIZE, theme::SECONDARY)
-                                .opacity(0.7)
-                                .group_hover(header.title, |style| {
+                        .child({
+                            let arrow = arrow_ne_right(TITLE_ARROW_SIZE, theme::SECONDARY)
+                                .flex_shrink_0()
+                                .opacity(0.7);
+                            if links {
+                                arrow.group_hover(header.title, |style| {
                                     style.opacity(1.0).text_color(theme::PRIMARY)
                                 })
-                        })),
+                            } else {
+                                arrow
+                            }
+                        }),
                 )
                 .child(
                     div()
@@ -252,8 +289,9 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
                 round_tile(
                     div()
                         .p(px(12.0))
+                        .bg(theme::BASE)
                         .border(px(1.0))
-                        .border_color(theme::TERTIARY)
+                        .border_color(theme::RULE)
                         .child(
                             div()
                                 .flex()
@@ -280,8 +318,9 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
                 round_tile(
                     div()
                         .p(px(12.0))
+                        .bg(theme::BASE)
                         .border(px(1.0))
-                        .border_color(theme::TERTIARY)
+                        .border_color(theme::RULE)
                         .child(
                             div()
                                 .flex()
