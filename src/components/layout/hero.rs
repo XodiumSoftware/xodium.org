@@ -155,7 +155,7 @@ fn half(
         .p(px(24.0))
         .when(visit_href.is_some(), |this| {
             this.cursor_pointer()
-                .hover(|style| style.bg(theme::HOVER_SURFACE))
+                .hover(|style| style.bg(theme::NEUTRAL))
         })
         .when_some(visit_href, |this, href| {
             this.on_click(|_, _, cx| cx.open_url(href))
@@ -199,8 +199,8 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
             .map(|feature| {
                 div()
                     .p(px(12.0))
-                    .border(theme::BORDER)
-                    .border_color(theme::DIVIDER)
+                    .border(px(1.0))
+                    .border_color(theme::SECONDARY)
                     .child(
                         div()
                             .flex()
@@ -217,8 +217,8 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
                 let (title, body) = RESERVED_PLACEHOLDER;
                 div()
                     .p(px(12.0))
-                    .border(theme::BORDER)
-                    .border_color(theme::DIVIDER)
+                    .border(px(1.0))
+                    .border_color(theme::SECONDARY)
                     .child(
                         div()
                             .flex()

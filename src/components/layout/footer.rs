@@ -82,7 +82,7 @@ pub(crate) fn footer() -> Div {
                     div()
                         .id(link.label)
                         .cursor_pointer()
-                        .hover(|style| style.text_color(theme::HOVER_TEXT))
+                        .hover(|style| style.text_color(theme::PRIMARY))
                         .on_click(|_, _, cx| cx.open_url(link.href))
                         .child(link.label),
                 )
@@ -97,7 +97,7 @@ pub(crate) fn footer() -> Div {
                     div()
                         .id(("footer-icon", index))
                         .cursor_pointer()
-                        .hover(|style| style.text_color(theme::HOVER_TEXT))
+                        .hover(|style| style.text_color(theme::PRIMARY))
                         .on_click(|_, _, cx| cx.open_url(link.href))
                         .child((link.icon)(ICON_SIZE)),
                 )

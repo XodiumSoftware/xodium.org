@@ -76,8 +76,8 @@ impl Render for App {
             .relative()
             .size_full()
             .overflow_hidden()
-            .bg(theme::BASE_100)
-            .text_color(theme::BASE_CONTENT)
+            .bg(theme::BASE)
+            .text_color(theme::SECONDARY)
             .on_scroll(cx.listener(|this, event: &ScrollEvent, _, cx| {
                 let delta = event.delta.pixel_delta(px(SCROLL_LINE_HEIGHT)).y;
                 let max = this.max_offset();
