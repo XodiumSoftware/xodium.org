@@ -18,8 +18,13 @@ struct FooterLink {
 struct FooterIconLink {
     /// Destination URL.
     href: &'static str,
-    /// Renders the link's icon at a given size and colour.
+    /// Renders the link's icon at a given width and colour.
     icon: fn(f32, gpui::Rgba) -> gpui::Stateful<gpui::Svg>,
+    /// Width to render at, chosen so every icon has the same height.
+    ///
+    /// `Svg` renders at a width and keeps the payload's aspect ratio, so icons with
+    /// different proportions need different widths to line up.
+    width: f32,
 }
 
 /// Footer links, in reading order.
@@ -47,18 +52,17 @@ const FOOTER_ICON_LINKS: &[FooterIconLink] = &[
     FooterIconLink {
         href: "https://github.com/XodiumSoftware/xodium.org",
         icon: github,
+        width: 13.6,
     },
     FooterIconLink {
         href: "https://buymeacoffee.com/illyrius",
         icon: buy_me_a_coffee,
+        width: 9.7,
     },
 ];
 
 /// Font size of a footer label.
-const LABEL_SIZE: f32 = 10.4;
-
-/// Height of an icon-only footer link.
-const ICON_SIZE: f32 = 12.8;
+const LABEL_SIZE: f32 = 12.0;
 
 /// Blueprint footer: the site's closing line of links.
 pub(crate) fn footer() -> Div {
@@ -100,7 +104,7 @@ pub(crate) fn footer() -> Div {
                         .cursor_pointer()
                         .on_click(|_, _, cx| cx.open_url(link.href))
                         .child(
-                            (link.icon)(ICON_SIZE, theme::TERTIARY)
+                            (link.icon)(link.width, theme::TERTIARY)
                                 .hover(|style| style.text_color(theme::PRIMARY)),
                         ),
                 )

@@ -58,7 +58,7 @@ struct Feature {
 /// A half's heading row.
 struct HalfHeader {
     /// Project mark drawn beside the name.
-    mark: Option<fn(f32) -> gpui::Svg>,
+    mark: Option<fn(f32, gpui::Rgba) -> Stateful<gpui::Svg>>,
     /// Project name.
     title: &'static str,
     /// Year the project was established.
@@ -142,20 +142,21 @@ const RESERVED_TILE_COUNT: usize = 3;
 
 /// Hero band: two project halves side by side.
 pub(crate) fn hero() -> Div {
-    div().flex().children([
-        half(
+    div()
+        .flex()
+        .child(half(
             &CADIOTHEKA_HEADER,
             TileKind::Features,
             CADIOTHEKA_FEATURES,
             Some(CADIOTHEKA_VISIT),
-        ),
-        half(
+        ))
+        .child(div().w(px(1.0)).bg(theme::RULE))
+        .child(half(
             &COMING_SOON_HEADER,
             TileKind::Reserved(RESERVED_TILE_COUNT),
             &[],
             None,
-        ),
-    ])
+        ))
 }
 
 /// Destination the Cadiotheka half links to.
@@ -171,6 +172,8 @@ fn half(
     div()
         .id(header.title)
         .group(header.title)
+        .border(px(1.0))
+        .border_color(gpui::transparent_black())
         .flex_1()
         .flex()
         .flex_col()
@@ -178,7 +181,7 @@ fn half(
         .p(px(24.0))
         .when(visit_href.is_some(), |this| {
             this.cursor_pointer()
-                .hover(|style| style.bg(theme::NEUTRAL))
+                .hover(|style| style.border_color(theme::PRIMARY))
         })
         .when_some(visit_href, |this, href| {
             this.on_click(|_, _, cx| cx.open_url(href))
@@ -199,7 +202,14 @@ fn header_row(header: &HalfHeader, links: bool) -> Div {
         .flex()
         .items_center()
         .gap(px(12.0))
-        .children(header.mark.map(|mark| mark(MARK_SIZE)))
+        .children(header.mark.map(|mark| {
+            let mark = mark(MARK_SIZE, theme::SECONDARY);
+            if links {
+                mark.group_hover(header.title, |style| style.text_color(theme::PRIMARY))
+            } else {
+                mark
+            }
+        }))
         .child(
             div()
                 .flex()
@@ -277,7 +287,7 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
                                 .items_center()
                                 .gap(px(8.0))
                                 .font_weight(gpui::FontWeight::SEMIBOLD)
-                                .child(ghost(TILE_ICON_SIZE))
+                                .child(ghost(TILE_ICON_SIZE, theme::SECONDARY))
                                 .child(title),
                         )
                         .child(
