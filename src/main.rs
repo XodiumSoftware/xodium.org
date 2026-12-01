@@ -105,7 +105,7 @@ fn open_window(cx: &mut GpuiApp) {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             ..Default::default()
         },
-        |_, cx| cx.new(|_| RootView),
+        |_, cx| cx.new(|_| RootView::new()),
     )
     .expect("failed to open window");
     cx.activate(true);
