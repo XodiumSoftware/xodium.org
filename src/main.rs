@@ -36,8 +36,6 @@ mod components {
         pub(crate) mod ascii_art;
         /// Hatch fills painted behind a hero half.
         pub(crate) mod hatch;
-        /// Cursor-following light inside hovered controls.
-        pub(crate) mod spotlight;
 
         /// Inline SVG icons.
         pub(crate) mod icons {

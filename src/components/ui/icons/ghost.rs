@@ -22,8 +22,9 @@ const RAW: &str = r###"
                 fill="#e8e8e8"
                 aria-hidden="true"
             >
-                <path d="M20 21.5 18 20l-2 1.5L14 20l-2 1.5L10 20 8 21.5 6 20l-2 1.5V10a8 8 0 0 1 16 0Z" />
-                <circle cx="9" cy="10" r="1.5" fill="var(--color-base-100)" />
-                <circle cx="15" cy="10" r="1.5" fill="var(--color-base-100)" />
+                <path
+                    fill-rule="evenodd"
+                    d="M20 21.5 18 20l-2 1.5L14 20l-2 1.5L10 20 8 21.5 6 20l-2 1.5V10a8 8 0 0 1 16 0ZM10.5 10a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM16.5 10a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"
+                />
             </svg>
 "###;

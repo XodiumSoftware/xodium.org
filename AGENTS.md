@@ -102,7 +102,7 @@ Components are grouped by function in `src/components/`:
 | Item            | File           | Purpose                                   |
 | --------------- | -------------- | ----------------------------------------- |
 | `ascii_art`     | `ascii_art.rs` | XODIUM ASCII glyph mark                   |
-| `Spotlight`     | `spotlight.rs` | Glow primitives; **not wired into a band yet** |
+| `hatch`         | `hatch.rs`     | Dotted and diagonal fills behind a half   |
 
 #### UI Icons (`src/components/ui/icons/`)
 
@@ -140,7 +140,7 @@ src/
 │   │   └── footer.rs
 │   └── ui/
 │       ├── ascii_art.rs
-│       ├── spotlight.rs
+│       ├── hatch.rs
 │       └── icons/
 │           └── ...          # One SVG payload per file
 
@@ -271,10 +271,10 @@ If the mark needs to track band width, that has to be computed at the call site.
 - `TileKind` distinguishes real feature tiles from reserved placeholders.
 - Tiles are inert: no `.id()`, no click handler. Only the half's own click and the
   subproject cards navigate.
-- The unreleased project supplies real copy rather than placeholder filler.
-- **Not yet ported:** the corner-to-corner rule, the dotted/dashed paint patterns,
-  alternating tile corner rounding, tile entrance animation, and the side-by-side
-  `md` layout. The halves currently stack.
+- Reserved tiles are transparent and dashed, marked with the ghost glyph.
+- The unreleased half dims its body and draws its mark over a faint larger copy,
+  standing in for the blur the renderer cannot apply.
+- Still unported: tile entrance animation.
 
 ## Testing
 
