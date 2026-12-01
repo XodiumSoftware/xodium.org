@@ -9,7 +9,7 @@ pub(crate) fn cadiotheka(size: f32) -> Svg {
     svg()
         .data(RAW.as_bytes())
         .size(px(size))
-        .text_color(theme::BASE_CONTENT)
+        .text_color(theme::SECONDARY)
 }
 
 #[allow(clippy::needless_raw_string_hashes)]
@@ -18,7 +18,6 @@ const RAW: &str = r###"
                 viewBox="0 0 128 128"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                class=class
                 aria-hidden="true"
             >
                 <path
