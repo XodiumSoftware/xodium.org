@@ -5,7 +5,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use gpui::{
-    Animation, AnimationExt, Context, InteractiveElement, IntoElement, ParentElement, Pixels,
+    Animation, AnimationExt, Context, Div, InteractiveElement, IntoElement, ParentElement, Pixels,
     Render, ScrollEvent, Styled, Window, div, ease_out_quint, px,
 };
 
@@ -19,6 +19,9 @@ const SCROLL_DURATION: Duration = Duration::from_millis(180);
 
 /// Height assumed for one line of a keyboard-driven line scroll.
 const SCROLL_LINE_HEIGHT: f32 = 16.0;
+
+/// Inset of the page frame from the viewport edges.
+const FRAME_INSET: f32 = 18.0;
 
 /// Root view hosting the page bands.
 ///
@@ -57,6 +60,14 @@ fn clamp_offset(offset: Pixels, max_offset: Pixels) -> Pixels {
     offset.clamp(-max_offset, px(0.0))
 }
 
+/// Draws a rule above a band, separating it from the one before.
+fn banded(band: impl IntoElement) -> Div {
+    div()
+        .border_t(px(1.0))
+        .border_color(theme::RULE)
+        .child(band)
+}
+
 impl Render for App {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.viewport_height = window.viewport_size().height;
@@ -91,12 +102,15 @@ impl Render for App {
                     .flex_col()
                     .absolute()
                     .top(px(0.0))
-                    .left(px(0.0))
-                    .right(px(0.0))
+                    .left(px(FRAME_INSET))
+                    .right(px(FRAME_INSET))
+                    .border_l(px(1.0))
+                    .border_r(px(1.0))
+                    .border_color(theme::RULE)
                     .child(header())
-                    .child(hero())
-                    .child(subprojects())
-                    .child(footer())
+                    .child(banded(hero()))
+                    .child(banded(subprojects()))
+                    .child(banded(footer()))
                     .with_animation(
                         "page-scroll",
                         Animation::new(SCROLL_DURATION).with_easing(ease_out_quint()),

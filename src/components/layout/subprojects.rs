@@ -1,5 +1,6 @@
 //! Subprojects band below the hero.
 
+use gpui::prelude::FluentBuilder;
 use gpui::{Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, div, px};
 
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
@@ -52,6 +53,9 @@ pub(crate) fn subprojects() -> Div {
             div()
                 .id(("subproject", index))
                 .group("subproject")
+                .when(index > 0, |this| {
+                    this.border_l(px(1.0)).border_color(theme::RULE)
+                })
                 .flex_1()
                 .flex()
                 .flex_col()

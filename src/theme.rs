@@ -13,11 +13,11 @@ pub(crate) const BASE: Rgba = Rgba {
     a: 1.0,
 };
 
-/// Muted surface for raised cards.
-pub(crate) const NEUTRAL: Rgba = Rgba {
-    r: 0x2fu8 as f32 / 255.0,
-    g: 0x1bu8 as f32 / 255.0,
-    b: 0x05u8 as f32 / 255.0,
+/// Hairline rule between bands and inside the page frame.
+pub(crate) const RULE: Rgba = Rgba {
+    r: 0x62u8 as f32 / 255.0,
+    g: 0x60u8 as f32 / 255.0,
+    b: 0x5fu8 as f32 / 255.0,
     a: 1.0,
 };
 
