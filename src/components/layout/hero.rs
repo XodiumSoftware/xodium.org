@@ -318,7 +318,7 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
                 round_tile(
                     div()
                         .p(px(12.0))
-                        .bg(theme::BASE)
+                        .border_dashed()
                         .border(px(1.0))
                         .border_color(theme::RULE)
                         .child(
