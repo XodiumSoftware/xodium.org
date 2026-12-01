@@ -1,6 +1,7 @@
-[tools]
-# renovate: datasource=github-releases depName=dobicinaitis/tailwind-cli-extra
-tailwindcss = "2.10.35"
+[serve]
+addresses = ["127.0.0.1"]
+port = 8081
+open = false
 
-[build.wasm-opt]
-level = "z"
+# Required for WebGPU and SharedArrayBuffer.
+headers = { "Cross-Origin-Embedder-Policy" = "require-corp", "Cross-Origin-Opener-Policy" = "same-origin" }

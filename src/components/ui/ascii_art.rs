@@ -1,7 +1,9 @@
-use leptos::prelude::*;
+//! ASCII mark for the header band.
+
+use gpui::{Div, ParentElement, Styled, div, px, rgb};
 
 /// ASCII glyph block spelling "XODIUM" for the drawing header.
-pub const XODIUM_ASCII_ART: &str = r"
+pub(crate) const XODIUM_ASCII_ART: &str = r"
          ,-.--,  _,.---._                 .=-.-.                   ___
 .--.-.  /=/, .',-.' , -  `.   _,..---._  /==/_ /.--.-. .-.-..-._ .='.'\
 \==\ -\/=/- / /==/_,  ,  - \/==/,   -  \|==|, |/==/ -|/=/  /==/ \|==|  |
@@ -14,15 +16,11 @@ pub const XODIUM_ASCII_ART: &str = r"
 ";
 
 /// The XODIUM lettering as an ASCII block.
-#[component]
-#[must_use]
-pub fn AsciiArt() -> impl IntoView {
-    view! {
-        <pre
-            class="font-mono text-[min(0.585rem,100cqi/43.2)] self-stretch text-center leading-[1.15] tracking-normal text-base-content whitespace-pre select-none pointer-events-none"
-            aria-label="XODIUM"
-        >
-            {XODIUM_ASCII_ART}
-        </pre>
-    }
+pub(crate) fn ascii_art(size: f32) -> Div {
+    div()
+        .font_family("monospace")
+        .text_size(px(size))
+        .line_height(px(size * 1.15))
+        .text_color(rgb(0xe8_e8_e8))
+        .child(XODIUM_ASCII_ART)
 }

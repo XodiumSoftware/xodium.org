@@ -1,21 +1,21 @@
 //! Subprojects band below the hero.
 
-use crate::components::ui::spotlight::{SPOTLIGHT_SURFACE, Spotlight};
-use leptos::prelude::*;
+use gpui::{
+    Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, div, px, rgb,
+};
 
-/// A single card in the [`Subprojects`] band.
+/// A single card in the subprojects band.
 #[derive(Clone)]
-#[must_use]
-pub struct SubprojectItem {
-    /// Card heading, rendered as an `h2`.
+pub(crate) struct SubprojectItem {
+    /// Card heading.
     pub title: &'static str,
     /// Short description shown beneath the heading.
     pub desc: &'static str,
-    /// Destination URL opened in a new tab.
+    /// Destination URL.
     pub href: &'static str,
 }
 
-/// Cards rendered by [`Subprojects`], in reading order.
+/// Cards rendered by the band, in reading order.
 const SUBPROJECT_ITEMS: &[SubprojectItem] = &[
     SubprojectItem {
         title: "mine-in-abyss",
@@ -34,54 +34,30 @@ const SUBPROJECT_ITEMS: &[SubprojectItem] = &[
     },
 ];
 
+/// Height of the band.
+const BAND_HEIGHT: f32 = 96.0;
+
+/// Colour a card settles on when hovered.
+const HOVER_COLOR: u32 = 0xff_a2_5d;
+
 /// Equal-width subproject cards, below the hero.
-#[component]
-#[must_use]
-pub fn Subprojects() -> impl IntoView {
-    view! {
-        <section
-            class="sheet-band grid h-24 grid-cols-1 overflow-hidden max-md:h-auto max-md:overflow-visible md:grid-cols-3 md:divide-x md:divide-base-content/40"
-            aria-label="Subprojects"
-        >
-            {SUBPROJECT_ITEMS
-                .iter()
-                .map(|item| {
-                    view! {
-                        <a
-                            class=format!(
-                                "group {SPOTLIGHT_SURFACE} flex flex-col justify-center gap-2 px-6 py-4 hover:bg-base-content/5",
-                            )
-                            href=item.href
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <Spotlight />
-                            <h2 class="flex items-center gap-1 text-sm font-semibold uppercase tracking-[0.08em]">
-                                {item.title}
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="14"
-                                    height="14"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    class="opacity-60 group-hover:opacity-100 group-hover:text-primary"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M7 7h10v10"></path>
-                                    <path d="M7 17 17 7"></path>
-                                </svg>
-                            </h2>
-                            <p class="text-xs leading-relaxed text-base-content/70">
-                                {item.desc}
-                            </p>
-                        </a>
-                    }
-                })
-                .collect_view()}
-        </section>
-    }
+pub(crate) fn subprojects() -> Div {
+    div().h(px(BAND_HEIGHT)).flex().overflow_hidden().children(
+        SUBPROJECT_ITEMS.iter().enumerate().map(|(index, item)| {
+            div()
+                .id(("subproject", index))
+                .flex_1()
+                .flex()
+                .flex_col()
+                .justify_center()
+                .gap(px(8.0))
+                .px(px(24.0))
+                .py(px(16.0))
+                .cursor_pointer()
+                .hover(|style| style.text_color(rgb(HOVER_COLOR)))
+                .on_click(|_, _, cx| cx.open_url(item.href))
+                .child(div().text_size(px(14.0)).child(item.title))
+                .child(div().text_size(px(12.0)).opacity(0.7).child(item.desc))
+        }),
+    )
 }

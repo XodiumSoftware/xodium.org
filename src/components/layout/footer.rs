@@ -1,11 +1,14 @@
 //! Site footer: the closing band of the sheet.
 
-use crate::ui::{BuyMeACoffeeIcon, GitHubIcon};
-use leptos::prelude::*;
+use gpui::{
+    Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, div, px, rgb,
+};
+
+use crate::components::ui::icons::{buy_me_a_coffee::buy_me_a_coffee, github::github};
 
 /// A single text link in the footer.
 struct FooterLink {
-    /// Destination URL or mailto/path.
+    /// Destination URL.
     href: &'static str,
     /// Uppercase label displayed in the footer.
     label: &'static str,
@@ -13,12 +16,10 @@ struct FooterLink {
 
 /// A footer entry rendered as an icon instead of a text label.
 struct FooterIconLink {
-    /// Destination URL opened in a new tab.
+    /// Destination URL.
     href: &'static str,
-    /// Accessible name for the icon-only link.
-    aria_label: &'static str,
-    /// Renders the link's icon.
-    icon: fn() -> AnyView,
+    /// Renders the link's icon at a given size.
+    icon: fn(f32) -> gpui::Svg,
 }
 
 /// Footer links, in reading order.
@@ -41,67 +42,67 @@ const FOOTER_LINKS: &[FooterLink] = &[
     },
 ];
 
-/// Icon-only links closing the footer, after [`FOOTER_LINKS`].
+/// Icon-only links closing the footer.
 const FOOTER_ICON_LINKS: &[FooterIconLink] = &[
     FooterIconLink {
         href: "https://github.com/XodiumSoftware/xodium.org",
-        aria_label: "Xodium Website on GitHub",
-        icon: || view! { <GitHubIcon /> }.into_any(),
+        icon: github,
     },
     FooterIconLink {
         href: "https://buymeacoffee.com/illyrius",
-        aria_label: "Buy me a coffee",
-        icon: || view! { <BuyMeACoffeeIcon /> }.into_any(),
+        icon: buy_me_a_coffee,
     },
 ];
 
+/// Font size of a footer label.
+const LABEL_SIZE: f32 = 10.4;
+
+/// Height of an icon-only footer link.
+const ICON_SIZE: f32 = 12.8;
+
+/// Colour a link settles on when hovered.
+const HOVER_COLOR: u32 = 0xff_a2_5d;
+
 /// Blueprint footer: the site's closing line of links.
-#[component]
-#[must_use]
-pub fn Footer() -> impl IntoView {
-    view! {
-        <footer
-            class="sheet-band flex flex-wrap items-baseline justify-center gap-2 py-6 font-mono text-[0.65rem] uppercase tracking-[0.08em] text-base-content opacity-75 max-sm:text-[0.55rem] max-[700px]:gap-1.5 max-[700px]:text-[0.5rem]"
-            aria-label="Site footer"
-        >
-            <span>"XODIUM™"</span>
-            {FOOTER_LINKS
-                .iter()
-                .map(|link| {
-                    view! {
-                        <span class="opacity-50 select-none" aria-hidden="true">
-                            "·"
-                        </span>
-                        <a
-                            class="font-[inherit] tracking-[inherit] text-current uppercase underline underline-offset-[3px] select-none hover:text-primary"
-                            href=link.href
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            {link.label}
-                        </a>
-                    }
-                })
-                .collect::<Vec<_>>()}
-            {FOOTER_ICON_LINKS
-                .iter()
-                .map(|link| {
-                    view! {
-                        <span class="opacity-50 select-none" aria-hidden="true">
-                            "·"
-                        </span>
-                        <a
-                            class="inline-flex items-center self-center text-current no-underline select-none hover:text-primary [&>svg]:h-[0.8rem] [&>svg]:w-auto"
-                            href=link.href
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label=link.aria_label
-                        >
-                            {(link.icon)()}
-                        </a>
-                    }
-                })
-                .collect::<Vec<_>>()}
-        </footer>
-    }
+pub(crate) fn footer() -> Div {
+    div()
+        .flex()
+        .flex_wrap()
+        .items_center()
+        .justify_center()
+        .gap(px(8.0))
+        .py(px(24.0))
+        .text_size(px(LABEL_SIZE))
+        .text_color(rgb(0xd4_d4_d4))
+        .child("XODIUM™")
+        .children(FOOTER_LINKS.iter().map(|link| {
+            div()
+                .flex()
+                .items_center()
+                .gap(px(8.0))
+                .child(div().opacity(0.5).child("·"))
+                .child(
+                    div()
+                        .id(link.label)
+                        .cursor_pointer()
+                        .hover(|style| style.text_color(rgb(HOVER_COLOR)))
+                        .on_click(|_, _, cx| cx.open_url(link.href))
+                        .child(link.label),
+                )
+        }))
+        .children(FOOTER_ICON_LINKS.iter().enumerate().map(|(index, link)| {
+            div()
+                .flex()
+                .items_center()
+                .gap(px(8.0))
+                .child(div().opacity(0.5).child("·"))
+                .child(
+                    div()
+                        .id(("footer-icon", index))
+                        .cursor_pointer()
+                        .hover(|style| style.text_color(rgb(HOVER_COLOR)))
+                        .on_click(|_, _, cx| cx.open_url(link.href))
+                        .child((link.icon)(ICON_SIZE)),
+                )
+        }))
 }

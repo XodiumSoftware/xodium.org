@@ -12,7 +12,7 @@
 
 ## Prerequisites
 
-- [Rust](https://rustup.rs/) (latest stable version)
+- [Rust](https://rustup.rs/) (nightly — required by `wasm_thread`)
 - [Trunk](https://trunkrs.dev/) — WASM web app bundler
 
 ### Install Trunk
@@ -57,6 +57,12 @@ The site will be available at `http://localhost:8080` (or another port if 8080 i
 ### Live Reload
 
 Trunk automatically rebuilds and reloads the browser when you save a file.
+
+### Requirements
+
+The site renders with GPUI on WebGPU. `trunk serve` sets the `COOP` and `COEP`
+headers the renderer needs, so use the dev server rather than opening
+`dist/index.html` from disk.
 
 ### Build Commands
 
@@ -112,19 +118,16 @@ For GitHub Actions deployment, set these secrets:
 ```
 xodium.org/
 ├── src/
-│   ├── main.rs           # WASM entry point
-│   ├── lib.rs            # Crate root
-│   ├── app.rs            # Root App component
+│   ├── main.rs           # Web entry point
+│   ├── app.rs            # Root view
 │   └── components/
-│   ├── layout/     # Main, Header, Hero, Subprojects, Footer
-│   └── ui/         # AsciiArt, LegendBlock, LinkBadges, TitleBlock, icons/
-├── public/
-│   ├── style.css         # Tailwind + DaisyUI styles
-│   ├── favicon.svg       # Site icon
-│   └── _headers          # Cloudflare Pages response headers
-├── index.html            # HTML template
-├── justfile              # Task runner (lint, test, doc, build, validate)
+│       ├── layout/       # Header, Hero, Subprojects, Footer
+│       └── ui/           # ascii_art, spotlight, icons/
+├── public/               # Static assets
+├── index.html            # Trunk entry template
+├── justfile              # Task runner
 ├── Trunk.toml            # Trunk configuration
+├── .cargo/config.toml    # Default build target
 └── Cargo.toml            # Rust dependencies
 ```
 
@@ -137,16 +140,20 @@ xodium.org/
 
 ### Build fails with WASM errors
 
-- Install wasm32 target:
+- Install the wasm32 target on the nightly toolchain:
     ```bash
-    rustup target add wasm32-unknown-unknown
+    rustup target add wasm32-unknown-unknown --toolchain nightly
     ```
+- `#![feature]` errors mean the stable toolchain is active; the repo pins nightly
+  via `rust-toolchain.toml`
 
-### CSS not updating
+### Blank canvas
 
-- Trunk watches `style.css` automatically
-- Try clearing browser cache (Ctrl+Shift+R)
-- Restart `trunk serve` if needed
+- Confirm you are on `trunk serve`, not a `file://` path — the COOP/COEP headers
+  come from the dev server
+- GPUI prefers WebGPU and falls back to WebGL; check `chrome://gpu` if neither
+  works
+- Watch the browser console for WASM panics
 
 ### Deploy failed
 
@@ -158,11 +165,13 @@ xodium.org/
 
 The release profile is already optimized for size:
 
-- `opt-level = "z"` — optimize for size
+- `opt-level = "s"` — optimize for size, keeping GPUI's per-frame work reasonable
 - `lto = true` — link-time optimization
 - `codegen-units = 1` — slower but better optimization
-- `panic = "abort"` — smaller panic handler
 - `strip = true` — remove debug symbols
+
+`panic = "abort"` is deliberately not set: a panic would then kill the WASM
+instance with no console trace.
 
 If size is still an issue, check for large dependencies in `Cargo.toml`.
 

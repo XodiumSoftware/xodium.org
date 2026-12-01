@@ -1,68 +1,76 @@
 ---
 name: add-component
-description: Scaffold a new component or page section for the xodium.org Leptos CSR site, including file placement, prop conventions, module registration, and verification.
+description: Scaffold a new component or page section for the xodium.org GPUI site, including file placement, module registration, interaction patterns, and verification.
 ---
 
 # Add a New Component
 
-Use this skill when adding a component or page region to the xodium.org Leptos
-app. It covers the scaffolding only: component patterns, CSS split and lint rules
-live in `AGENTS.md`, and the rustdoc on each component explains its own layout.
+Use this skill when adding a component or page region to the xodium.org GPUI app.
+It covers the scaffolding only: styling and lint rules live in `AGENTS.md`, and the
+rustdoc on each component explains its own purpose.
 
 ## File placement
 
-There are no `mod.rs` files anywhere; every module is declared in `src/lib.rs`.
-Components live in one of four buckets, and the bucket decides both the path and
-the block in `src/lib.rs`:
+Every directory declares its modules in a `mod.rs`. Components live in one of three
+buckets, and the bucket decides both the path and the `mod.rs` that registers it:
 
-| Bucket                                         | Path                                |
-| ---------------------------------------------- | ----------------------------------- |
-| Page band (a region of the single-page layout) | `src/components/layout/{name}.rs`   |
-| UI primitive                                   | `src/components/ui/{name}.rs`       |
-| Icon                                           | `src/components/ui/icons/{name}.rs` |
-| Background effect                              | `src/components/effects/{name}.rs`  |
+| Bucket                                         | Path                                | Registered in                        |
+| ---------------------------------------------- | ----------------------------------- | ------------------------------------ |
+| Page band (a region of the single-page layout) | `src/components/layout/{name}.rs`   | `src/components/layout/mod.rs`       |
+| UI primitive                                   | `src/components/ui/{name}.rs`       | `src/components/ui/mod.rs`           |
+| Icon                                           | `src/components/ui/icons/{name}.rs` | `src/components/ui/icons/mod.rs`     |
 
-A page band is a `<section class="sheet-band ...">` stacked inside the sheet in
-`src/app.rs`; add it to the band tables and the page-layout reading order in
-`AGENTS.md` as well. A component that never joins the page layout needs no
-`AGENTS.md` edit.
+A page band is a `Div` stacked by `src/app.rs`; add it to the band tables and the
+reading order in `AGENTS.md` as well. A component that never joins the page layout
+needs no `AGENTS.md` edit.
 
-File names are lowercase snake_case (`feature_card.rs`); component names are
-PascalCase matching the file (`FeatureCard`).
+File names are lowercase snake_case; components are plain functions of the same
+name returning `Div` (or `Svg` for icons). There are no re-export barrels, so call
+sites spell the full path.
 
-## Props
-
-Props are plain function arguments while there is one of them. Move to a
-`#[derive(Clone)]` struct named `{Component}Properties` once there are two or
-more, or as soon as a caller needs to pass the set as a value.
+## Function shape
 
 ```rust
-#[derive(Clone)]
-pub struct FeatureCardProperties {
-    /// Heading rendered in the card.
-    pub title: &'static str,
+/// What the band is.
+pub fn feature_card() -> Div {
+    div().flex().flex_col().child(..)
 }
 ```
 
-Build-time data (link lists, card contents, row order) goes in `const` slices at
-the top of the component file, not in the props.
+Configuration is plain arguments. Build-time data (link lists, card contents, row
+order) goes in `const` slices at the top of the component file, not in the
+arguments.
+
+## Interaction
+
+GPUI has no links and no DOM. Anything clickable needs an id and a handler, and
+`.id()` changes the type from `Div` to `Stateful<Div>`:
+
+```rust
+div()
+    .id(..)
+    .cursor_pointer()
+    .hover(|style| style.text_color(rgb(HOVER_COLOR)))
+    .on_click(|_, _, cx| cx.open_url(href))
+```
+
+Omit any of the three and the element is inert or undispatchable. There is no
+`target="_blank"` or `rel="noopener noreferrer"` to replicate.
 
 ## Steps
 
 1. Create the file in the bucket above.
-2. Define the component with `#[component]`, and `#[must_use]` on the function so
-   a forgotten render is a compile error.
-3. Add rustdoc explaining purpose, and any layout constraint whose removal would
-   cause a bug a reader could not spot locally.
-4. Register the module: add `pub mod {name};` inside the matching block in
-   `src/lib.rs` (`pub mod components { pub mod layout { .. } }` and so on).
-5. Re-export it next to the other `pub use` lines in `src/lib.rs`, so consumers
-   can write `use crate::components::{Component};`.
-6. Wire it into `src/app.rs` (page bands) or the parent component.
+2. Write the function returning `Div` or `Svg`.
+3. Add rustdoc explaining purpose, and any constraint whose removal would cause a
+   bug a reader could not spot locally.
+4. Register the module with `pub mod {name};` in that directory's `mod.rs`, keeping
+   the doc comment on each declaration.
+5. Wire it into `src/app.rs` (page bands) or the parent component.
 
 ## Verification
 
-- `just lint` — clippy with `-W clippy::pedantic -D warnings`; every warning is
-  an error. `missing_docs` is denied, so every public item needs rustdoc.
-- `trunk build` — confirms the WASM bundle compiles and Tailwind resolves the
-  utilities you referenced.
+- `cargo clippy --all-targets --all-features -- -W clippy::pedantic -D warnings` —
+  every warning is an error. `missing_docs` is denied, so every public item needs
+  rustdoc.
+- `cargo check` — `.cargo/config.toml` targets `wasm32-unknown-unknown` by default.
+- `trunk build` — confirms the WASM bundle and `wasm-bindgen` both succeed.

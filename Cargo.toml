@@ -3,20 +3,13 @@ name = "xodiumweb"
 edition = "2024"
 publish = false
 
-[dependencies]
-leptos = { version = "0.9.0-rc1", features = ["csr"] }
-console_error_panic_hook = "0.1.7"
-wasm-bindgen = "0.2"
+[[bin]]
+name = "xodiumweb"
+path = "src/main.rs"
 
-[dependencies.web-sys]
-version = "0.3"
-features = [
-    "Document",
-    "DomRect",
-    "Element",
-    "EventTarget",
-    "Window",
-]
+[dependencies]
+gpui = { git = "https://github.com/zed-industries/zed", rev = "c7bb7fe2f8138f8c5fc4cd09a780833530aaea44" }
+gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "c7bb7fe2f8138f8c5fc4cd09a780833530aaea44" }
 
 [lints.rust]
 missing_docs = "deny"
@@ -33,8 +26,7 @@ unused_lifetimes = "warn"
 single_use_lifetimes = "warn"
 
 [profile.release]
-opt-level = "z"
+opt-level = "s"
 lto = true
 codegen-units = 1
-panic = "abort"
 strip = true

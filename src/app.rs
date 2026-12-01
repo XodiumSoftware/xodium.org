@@ -1,39 +1,27 @@
-//! Root application component.
+//! Root view: the sheet bands, ported from the Leptos layout.
 
-use crate::components::layout::footer::Footer;
-use crate::components::layout::header::Header;
-use crate::components::layout::hero::Hero;
-use crate::components::layout::subprojects::Subprojects;
-use crate::components::ui::spotlight::track_spotlights;
-use leptos::prelude::*;
+use gpui::{Context, IntoElement, ParentElement, Render, Styled, Window, div, rgb};
 
-/// The full single-page drawing.
-#[component]
-#[must_use]
-pub fn App() -> impl IntoView {
-    track_spotlights();
+use crate::components::layout::{
+    footer::footer, header::header, hero::hero, subprojects::subprojects,
+};
 
-    view! {
-        <div class="relative flex min-h-dvh flex-col">
-            <a
-                href="#main-content"
-                class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-content focus:rounded"
-            >
-                "Skip to main content"
-            </a>
+/// Background the page is painted with.
+const SHEET_COLOR: u32 = 0x30_30_30;
 
-            <main
-                id="main-content"
-                tabindex="-1"
-                class="sheet-frame relative flex flex-1 flex-col w-[calc(100%-36px)] max-w-5xl mx-auto"
-            >
-                <h1 class="sr-only">"Xodium Software — open-source CAD software"</h1>
+/// Root view hosting the page bands.
+pub(crate) struct App;
 
-                <Header />
-                <Hero />
-                <Subprojects />
-                <Footer />
-            </main>
-        </div>
+impl Render for App {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .flex()
+            .flex_col()
+            .size_full()
+            .bg(rgb(SHEET_COLOR))
+            .child(header())
+            .child(hero())
+            .child(subprojects())
+            .child(footer())
     }
 }

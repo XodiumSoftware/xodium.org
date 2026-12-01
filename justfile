@@ -18,9 +18,6 @@ fmt-check:
 fmt:
     cargo fmt --all
 
-test:
-    cargo test --target wasm32-unknown-unknown --no-run
-
 build:
     trunk build --release
 
@@ -49,5 +46,4 @@ doc:
 doc:
     $env:RUSTDOCFLAGS = "-D warnings"; cargo doc --no-deps
 
-[windows]
 validate: lint fmt-check deps-check doc build

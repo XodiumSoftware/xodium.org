@@ -1,24 +1,26 @@
-use leptos::prelude::*;
+//! History glyph.
 
-/// History glyph, for the versioned-parts feature.
-#[component]
-#[must_use]
-pub fn HistoryIcon() -> impl IntoView {
-    view! {
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="size-3.5"
-            aria-hidden="true"
-        >
-            <path d="M3 3v5h5" />
-            <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
-            <path d="M12 7v5l4 2" />
-        </svg>
-    }
+use gpui::{Styled, Svg, px, svg};
+
+/// History glyph.
+pub(crate) fn history(size: f32) -> Svg {
+    svg().data(RAW.as_bytes()).size(px(size))
 }
+
+#[allow(clippy::needless_raw_string_hashes)]
+const RAW: &str = r###"
+    <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#e8e8e8"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path d="M3 3v5h5" />
+                <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
+                <path d="M12 7v5l4 2" />
+            </svg>
+"###;
