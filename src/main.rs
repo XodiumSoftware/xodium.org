@@ -39,6 +39,8 @@ mod components {
 
         /// Inline SVG icons.
         pub(crate) mod icons {
+            /// Upward-right arrow.
+            pub(crate) mod arrow_ne_right;
             /// Rightward arrow.
             pub(crate) mod arrow_right;
             /// Branch glyph.

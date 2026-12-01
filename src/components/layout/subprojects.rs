@@ -2,6 +2,8 @@
 
 use gpui::{Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, div, px};
 
+use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
+
 use crate::theme;
 
 /// A single card in the subprojects band.
@@ -37,12 +39,16 @@ const SUBPROJECT_ITEMS: &[SubprojectItem] = &[
 /// Height of the band.
 const BAND_HEIGHT: f32 = 96.0;
 
+/// Size of the arrow beside a card's title.
+const ARROW_SIZE: f32 = 11.0;
+
 /// Equal-width subproject cards, below the hero.
 pub(crate) fn subprojects() -> Div {
     div().h(px(BAND_HEIGHT)).flex().overflow_hidden().children(
         SUBPROJECT_ITEMS.iter().enumerate().map(|(index, item)| {
             div()
                 .id(("subproject", index))
+                .group("subproject")
                 .flex_1()
                 .flex()
                 .flex_col()
@@ -51,9 +57,19 @@ pub(crate) fn subprojects() -> Div {
                 .px(px(24.0))
                 .py(px(16.0))
                 .cursor_pointer()
-                .hover(|style| style.text_color(theme::HOVER_TEXT))
                 .on_click(|_, _, cx| cx.open_url(item.href))
-                .child(div().text_size(px(14.0)).child(item.title))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(px(6.0))
+                        .child(div().text_size(px(14.0)).child(item.title))
+                        .child(
+                            div()
+                                .group_hover("subproject", |style| style.text_color(theme::PRIMARY))
+                                .child(arrow_ne_right(ARROW_SIZE)),
+                        ),
+                )
                 .child(div().text_size(px(12.0)).opacity(0.7).child(item.desc))
         }),
     )
