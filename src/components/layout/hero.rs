@@ -117,9 +117,9 @@ enum TileKind {
 /// Tiles reserved in the Coming Soon half.
 const RESERVED_TILE_COUNT: usize = 3;
 
-/// Hero band.
+/// Hero band: two project halves side by side.
 pub(crate) fn hero() -> Div {
-    div().flex().flex_col().children([
+    div().flex().children([
         half(
             &CADIOTHEKA_HEADER,
             TileKind::Features,
@@ -147,6 +147,7 @@ fn half(
 ) -> Stateful<Div> {
     div()
         .id(header.title)
+        .flex_1()
         .flex()
         .flex_col()
         .gap(px(16.0))
