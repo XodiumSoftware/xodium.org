@@ -13,6 +13,9 @@ use crate::app::App as RootView;
 /// Root view: the sheet bands.
 mod app;
 
+/// Site-wide palette and shape tokens.
+mod theme;
+
 /// Page sections and reusable primitives.
 mod components {
     /// Page bands, in reading order.

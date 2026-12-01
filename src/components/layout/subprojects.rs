@@ -1,8 +1,8 @@
 //! Subprojects band below the hero.
 
-use gpui::{
-    Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, div, px, rgb,
-};
+use gpui::{Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, div, px};
+
+use crate::theme;
 
 /// A single card in the subprojects band.
 #[derive(Clone)]
@@ -18,17 +18,17 @@ pub(crate) struct SubprojectItem {
 /// Cards rendered by the band, in reading order.
 const SUBPROJECT_ITEMS: &[SubprojectItem] = &[
     SubprojectItem {
-        title: "mine-in-abyss",
+        title: "MINE-IN-ABYSS",
         desc: "The recreation of 'Made In Abyss' into Minecraft.",
         href: "https://github.com/XodiumSoftware/mine-in-abyss",
     },
     SubprojectItem {
-        title: "msi-coolerboost",
+        title: "MSI-COOLERBOOST",
         desc: "Noctalia bar widget for MSI laptop fan boost.",
         href: "https://github.com/XodiumSoftware/msi-coolerboost",
     },
     SubprojectItem {
-        title: "pumpkinplus",
+        title: "PUMPKINPLUS",
         desc: "Minecraft Pumpkin plugin that enhances the base gameplay.",
         href: "https://github.com/XodiumSoftware/pumpkinplus",
     },
@@ -36,9 +36,6 @@ const SUBPROJECT_ITEMS: &[SubprojectItem] = &[
 
 /// Height of the band.
 const BAND_HEIGHT: f32 = 96.0;
-
-/// Colour a card settles on when hovered.
-const HOVER_COLOR: u32 = 0xff_a2_5d;
 
 /// Equal-width subproject cards, below the hero.
 pub(crate) fn subprojects() -> Div {
@@ -54,7 +51,7 @@ pub(crate) fn subprojects() -> Div {
                 .px(px(24.0))
                 .py(px(16.0))
                 .cursor_pointer()
-                .hover(|style| style.text_color(rgb(HOVER_COLOR)))
+                .hover(|style| style.text_color(theme::HOVER_TEXT))
                 .on_click(|_, _, cx| cx.open_url(item.href))
                 .child(div().text_size(px(14.0)).child(item.title))
                 .child(div().text_size(px(12.0)).opacity(0.7).child(item.desc))

@@ -1,10 +1,10 @@
 //! Site footer: the closing band of the sheet.
 
-use gpui::{
-    Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, div, px, rgb,
-};
+use gpui::{Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, div, px};
 
 use crate::components::ui::icons::{buy_me_a_coffee::buy_me_a_coffee, github::github};
+
+use crate::theme;
 
 /// A single text link in the footer.
 struct FooterLink {
@@ -61,8 +61,6 @@ const LABEL_SIZE: f32 = 10.4;
 const ICON_SIZE: f32 = 12.8;
 
 /// Colour a link settles on when hovered.
-const HOVER_COLOR: u32 = 0xff_a2_5d;
-
 /// Blueprint footer: the site's closing line of links.
 pub(crate) fn footer() -> Div {
     div()
@@ -73,7 +71,6 @@ pub(crate) fn footer() -> Div {
         .gap(px(8.0))
         .py(px(24.0))
         .text_size(px(LABEL_SIZE))
-        .text_color(rgb(0xd4_d4_d4))
         .child("XODIUM™")
         .children(FOOTER_LINKS.iter().map(|link| {
             div()
@@ -85,7 +82,7 @@ pub(crate) fn footer() -> Div {
                     div()
                         .id(link.label)
                         .cursor_pointer()
-                        .hover(|style| style.text_color(rgb(HOVER_COLOR)))
+                        .hover(|style| style.text_color(theme::HOVER_TEXT))
                         .on_click(|_, _, cx| cx.open_url(link.href))
                         .child(link.label),
                 )
@@ -100,7 +97,7 @@ pub(crate) fn footer() -> Div {
                     div()
                         .id(("footer-icon", index))
                         .cursor_pointer()
-                        .hover(|style| style.text_color(rgb(HOVER_COLOR)))
+                        .hover(|style| style.text_color(theme::HOVER_TEXT))
                         .on_click(|_, _, cx| cx.open_url(link.href))
                         .child((link.icon)(ICON_SIZE)),
                 )

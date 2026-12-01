@@ -6,15 +6,13 @@ use std::time::Duration;
 
 use gpui::{
     Animation, AnimationExt, Context, InteractiveElement, IntoElement, ParentElement, Pixels,
-    Render, ScrollEvent, Styled, Window, div, ease_out_quint, px, rgb,
+    Render, ScrollEvent, Styled, Window, div, ease_out_quint, px,
 };
 
 use crate::components::layout::{
     footer::footer, header::header, hero::hero, subprojects::subprojects,
 };
-
-/// Background the page is painted with.
-const SHEET_COLOR: u32 = 0x30_30_30;
+use crate::theme;
 
 /// Time a wheel scroll takes to settle on its new offset.
 const SCROLL_DURATION: Duration = Duration::from_millis(180);
@@ -78,7 +76,8 @@ impl Render for App {
             .relative()
             .size_full()
             .overflow_hidden()
-            .bg(rgb(SHEET_COLOR))
+            .bg(theme::BASE_100)
+            .text_color(theme::BASE_CONTENT)
             .on_scroll(cx.listener(|this, event: &ScrollEvent, _, cx| {
                 let delta = event.delta.pixel_delta(px(SCROLL_LINE_HEIGHT)).y;
                 let max = this.max_offset();

@@ -3,7 +3,6 @@
 use gpui::prelude::FluentBuilder;
 use gpui::{
     Div, InteractiveElement, ParentElement, Stateful, StatefulInteractiveElement, Styled, div, px,
-    rgb,
 };
 
 use crate::components::ui::icons::arrow_right::arrow_right;
@@ -15,6 +14,8 @@ use crate::components::ui::icons::history::history;
 use crate::components::ui::icons::hub::hub;
 use crate::components::ui::icons::inspect::inspect;
 use crate::components::ui::icons::speed::speed;
+
+use crate::theme;
 
 /// Size of a tile's glyph.
 const TILE_ICON_SIZE: f32 = 14.0;
@@ -47,37 +48,37 @@ struct HalfHeader {
 /// Cadiotheka's tiles, in reading order.
 const CADIOTHEKA_FEATURES: &[Feature] = &[
     Feature {
-        title: "One hub, every tool",
+        title: "ONE HUB, EVERY TOOL",
         body: "Browse, publish and track CAD models without leaving the browser.",
         icon: hub,
     },
     Feature {
-        title: "Open source",
+        title: "OPEN SOURCE",
         body: "Read every line, and be part of it by contributing.",
         icon: branch,
     },
     Feature {
-        title: "Versioned parts",
+        title: "VERSIONED PARTS",
         body: "Every revision kept.",
         icon: history,
     },
     Feature {
-        title: "Built for creators",
+        title: "BUILT FOR CREATORS",
         body: "Attribution, downloads and collaborators come with the upload.",
         icon: creators,
     },
     Feature {
-        title: "Fast by design",
+        title: "FAST BY DESIGN",
         body: "Compiled to WASM, no install, just a browser.",
         icon: speed,
     },
     Feature {
-        title: "Inspect before you download",
+        title: "INSPECT BEFORE YOU DOWNLOAD",
         body: "Every model opens in a built-in 3D viewer, no CAD software needed.",
         icon: inspect,
     },
     Feature {
-        title: "Stop reading. Start building",
+        title: "STOP READING. START BUILDING",
         body: "The whole hub is a click away.",
         icon: arrow_right,
     },
@@ -86,16 +87,16 @@ const CADIOTHEKA_FEATURES: &[Feature] = &[
 /// Cadiotheka's heading row.
 const CADIOTHEKA_HEADER: HalfHeader = HalfHeader {
     mark: Some(cadiotheka),
-    title: "Cadiotheka",
-    established: "Est 2026",
+    title: "CADIOTHEKA",
+    established: "EST 2026",
     description: "The open hub for CAD creators.",
 };
 
 /// The unannounced project's heading row.
 const COMING_SOON_HEADER: HalfHeader = HalfHeader {
     mark: Some(ghost),
-    title: "Coming Soon",
-    established: "Est XXXX",
+    title: "COMING SOON",
+    established: "EST XXXX",
     description: "Secret project in the making.",
 };
 
@@ -154,7 +155,7 @@ fn half(
         .p(px(24.0))
         .when(visit_href.is_some(), |this| {
             this.cursor_pointer()
-                .hover(|style| style.bg(rgb(0x3a_3a_3a)))
+                .hover(|style| style.bg(theme::HOVER_SURFACE))
         })
         .when_some(visit_href, |this, href| {
             this.on_click(|_, _, cx| cx.open_url(href))
@@ -180,12 +181,7 @@ fn header_row(header: &HalfHeader) -> Div {
             div()
                 .flex()
                 .flex_col()
-                .child(
-                    div()
-                        .text_size(px(14.0))
-                        .text_color(rgb(0xd4_d4_d4))
-                        .child(header.title),
-                )
+                .child(div().text_size(px(14.0)).child(header.title))
                 .child(
                     div()
                         .text_size(px(12.0))
@@ -203,8 +199,8 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
             .map(|feature| {
                 div()
                     .p(px(12.0))
-                    .border_1()
-                    .border_color(rgb(0x4d_4d_4d))
+                    .border(theme::BORDER)
+                    .border_color(theme::DIVIDER)
                     .child(
                         div()
                             .flex()
@@ -221,8 +217,8 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
                 let (title, body) = RESERVED_PLACEHOLDER;
                 div()
                     .p(px(12.0))
-                    .border_1()
-                    .border_color(rgb(0x4d_4d_4d))
+                    .border(theme::BORDER)
+                    .border_color(theme::DIVIDER)
                     .child(
                         div()
                             .flex()
