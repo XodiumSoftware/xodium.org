@@ -18,7 +18,7 @@ pub(crate) const XODIUM_ASCII_ART: &str = r"
 /// The XODIUM lettering as an ASCII block.
 pub(crate) fn ascii_art(size: f32) -> Div {
     div()
-        .font_family("monospace")
+        .font_family("Lilex")
         .text_size(px(size))
         .line_height(px(size * 1.15))
         .text_color(rgb(0xe8_e8_e8))

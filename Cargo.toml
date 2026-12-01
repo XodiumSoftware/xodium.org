@@ -8,8 +8,10 @@ name = "xodiumweb"
 path = "src/main.rs"
 
 [dependencies]
+console_error_panic_hook = "0.1"
 gpui = { git = "https://github.com/zed-industries/zed", rev = "c7bb7fe2f8138f8c5fc4cd09a780833530aaea44" }
 gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "c7bb7fe2f8138f8c5fc4cd09a780833530aaea44" }
+gpui_web = { git = "https://github.com/zed-industries/zed", rev = "c7bb7fe2f8138f8c5fc4cd09a780833530aaea44" }
 
 [lints.rust]
 missing_docs = "deny"

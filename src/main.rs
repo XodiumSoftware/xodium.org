@@ -1,8 +1,58 @@
 //! Web entry point for the site.
 
+/// Root view: the sheet bands.
 mod app;
-mod components;
 
+/// Page sections and reusable primitives.
+mod components {
+    /// Page bands, in reading order.
+    pub(crate) mod layout {
+        /// Closing band: wordmark and site links.
+        pub(crate) mod footer;
+        /// Opening band: the ASCII mark and tagline.
+        pub(crate) mod header;
+        /// Focal band: the main projects.
+        pub(crate) mod hero;
+        /// Subproject cards band.
+        pub(crate) mod subprojects;
+    }
+
+    /// UI primitives.
+    pub(crate) mod ui {
+        /// ASCII mark.
+        pub(crate) mod ascii_art;
+        /// Cursor-following light inside hovered controls.
+        pub(crate) mod spotlight;
+
+        /// Inline SVG icons.
+        pub(crate) mod icons {
+            /// Rightward arrow.
+            pub(crate) mod arrow_right;
+            /// Branch glyph.
+            pub(crate) mod branch;
+            /// Buy Me a Coffee cup.
+            pub(crate) mod buy_me_a_coffee;
+            /// Cadiotheka mark.
+            pub(crate) mod cadiotheka;
+            /// Users glyph.
+            pub(crate) mod creators;
+            /// Ghost glyph.
+            pub(crate) mod ghost;
+            /// GitHub Octocat.
+            pub(crate) mod github;
+            /// History glyph.
+            pub(crate) mod history;
+            /// Grid glyph.
+            pub(crate) mod hub;
+            /// Package glyph.
+            pub(crate) mod inspect;
+            /// Bolt glyph.
+            pub(crate) mod speed;
+        }
+    }
+}
+
+use std::borrow::Cow;
 use std::cell::RefCell;
 
 use gpui::{
@@ -17,10 +67,31 @@ thread_local! {
 }
 
 fn main() {
+    console_error_panic_hook::set_once();
     gpui_platform::web_init();
+    gpui_web::init_logging();
 
     let handle = gpui_platform::application_with_web_backend(WebBackendPreference::Auto)
         .run_embedded(|cx: &mut GpuiApp| {
+            cx.text_system()
+                .add_fonts(vec![
+                    Cow::Borrowed(include_bytes!(
+                        "../assets/fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf"
+                    )),
+                    Cow::Borrowed(include_bytes!(
+                        "../assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBold.ttf"
+                    )),
+                    Cow::Borrowed(include_bytes!(
+                        "../assets/fonts/ibm-plex-sans/IBMPlexSans-Italic.ttf"
+                    )),
+                    Cow::Borrowed(include_bytes!(
+                        "../assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBoldItalic.ttf"
+                    )),
+                    Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-Regular.ttf")),
+                    Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-Bold.ttf")),
+                ])
+                .expect("failed to load fonts");
+
             let bounds = Bounds::centered(None, size(px(1200.0), px(800.0)), cx);
             cx.open_window(
                 WindowOptions {

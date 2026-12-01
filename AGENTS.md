@@ -150,6 +150,7 @@ public/                        # Not referenced by index.html today
 index.html                     # Trunk entry template
 Trunk.toml                     # Trunk config, incl. COOP/COEP headers
 .cargo/config.toml             # Default build target
+assets/fonts/                  # TTFs embedded with include_bytes!
 ```
 
 ### Key Conventions
@@ -173,6 +174,13 @@ Trunk.toml                     # Trunk config, incl. COOP/COEP headers
 - **`currentColor` does not survive the port.** Anything that relied on inheriting
   colour has a hard-coded hex instead; the hover colour is applied by the caller via
   `.hover(|style| style.text_color(..))`.
+- **Fonts must be registered before the first window opens.** The web text system
+  starts with an empty font database, so an unregistered family makes `cosmic-text`
+  panic with `no default font found`. `main.rs` embeds the TTFs in `assets/fonts/`
+  via `cx.text_system().add_fonts(..)`; there are no system fonts to fall back on.
+- **CSS generics do not resolve.** `"monospace"` and `"sans-serif"` are not font
+  families, so they find no face. Use the real family name (`"Lilex"`,
+  `"IBM Plex Sans"`).
 
 ### Component Patterns
 
