@@ -1,16 +1,18 @@
 //! GitHub Octocat icon.
 
-use gpui::{Styled, Svg, px, svg};
-
-use crate::theme;
+use gpui::{Hsla, InteractiveElement, Stateful, Styled, Svg, px, svg};
 
 /// GitHub Octocat icon.
-pub(crate) fn github(size: f32) -> Svg {
+pub(crate) fn github(size: f32, color: impl Into<Hsla>) -> Stateful<Svg> {
     svg()
         .data(RAW.as_bytes())
         .size(px(size))
-        .text_color(theme::SECONDARY)
+        .text_color(color)
+        .id(ID)
 }
+
+/// Element id the icon is registered under.
+pub(crate) const ID: &str = "github";
 
 #[allow(clippy::needless_raw_string_hashes)]
 const RAW: &str = r###"

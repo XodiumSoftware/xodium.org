@@ -18,8 +18,8 @@ struct FooterLink {
 struct FooterIconLink {
     /// Destination URL.
     href: &'static str,
-    /// Renders the link's icon at a given size.
-    icon: fn(f32) -> gpui::Svg,
+    /// Renders the link's icon at a given size and colour.
+    icon: fn(f32, gpui::Rgba) -> gpui::Stateful<gpui::Svg>,
 }
 
 /// Footer links, in reading order.
@@ -60,7 +60,6 @@ const LABEL_SIZE: f32 = 10.4;
 /// Height of an icon-only footer link.
 const ICON_SIZE: f32 = 12.8;
 
-/// Colour a link settles on when hovered.
 /// Blueprint footer: the site's closing line of links.
 pub(crate) fn footer() -> Div {
     div()
@@ -71,6 +70,7 @@ pub(crate) fn footer() -> Div {
         .gap(px(8.0))
         .py(px(24.0))
         .text_size(px(LABEL_SIZE))
+        .text_color(theme::TERTIARY)
         .child("XODIUM™")
         .children(FOOTER_LINKS.iter().map(|link| {
             div()
@@ -82,6 +82,7 @@ pub(crate) fn footer() -> Div {
                     div()
                         .id(link.label)
                         .cursor_pointer()
+                        .underline()
                         .hover(|style| style.text_color(theme::PRIMARY))
                         .on_click(|_, _, cx| cx.open_url(link.href))
                         .child(link.label),
@@ -97,9 +98,11 @@ pub(crate) fn footer() -> Div {
                     div()
                         .id(("footer-icon", index))
                         .cursor_pointer()
-                        .hover(|style| style.text_color(theme::PRIMARY))
                         .on_click(|_, _, cx| cx.open_url(link.href))
-                        .child((link.icon)(ICON_SIZE)),
+                        .child(
+                            (link.icon)(ICON_SIZE, theme::TERTIARY)
+                                .hover(|style| style.text_color(theme::PRIMARY)),
+                        ),
                 )
         }))
 }
