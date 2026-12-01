@@ -20,7 +20,10 @@ const SCROLL_DURATION: Duration = Duration::from_millis(180);
 /// Height assumed for one line of a keyboard-driven line scroll.
 const SCROLL_LINE_HEIGHT: f32 = 16.0;
 
-/// Inset of the page frame from the viewport edges.
+/// Widest the page column grows before it stops and centres.
+const COLUMN_MAX_WIDTH: f32 = 1024.0;
+
+/// Smallest gap kept between the page column and the viewport edge.
 const FRAME_INSET: f32 = 18.0;
 
 /// Root view hosting the page bands.
@@ -73,6 +76,9 @@ impl Render for App {
         self.viewport_height = window.viewport_size().height;
         self.target = clamp_offset(self.target, self.max_offset());
 
+        let available = window.viewport_size().width;
+        let inset = ((available - px(COLUMN_MAX_WIDTH)) / 2.0).max(px(FRAME_INSET));
+
         let from = self.offset;
         let target = self.target;
         let content_height = self.content_height.clone();
@@ -102,8 +108,8 @@ impl Render for App {
                     .flex_col()
                     .absolute()
                     .top(px(0.0))
-                    .left(px(FRAME_INSET))
-                    .right(px(FRAME_INSET))
+                    .left(inset)
+                    .right(inset)
                     .border_l(px(1.0))
                     .border_r(px(1.0))
                     .border_color(theme::RULE)
