@@ -1,9 +1,14 @@
 //! Hero band: the focal region of the sheet.
 
+use std::time::Duration;
+
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    Bounds, Div, InteractiveElement, ParentElement, Pixels, Stateful, StatefulInteractiveElement,
-    Styled, Window, canvas, div, px,
+    App, Bounds, Div, InteractiveElement, ParentElement, Pixels, Stateful,
+    StatefulInteractiveElement, Styled, Window, canvas, div, px,
+};
+use gpui_base::motion::{
+    Easing, Keyframe, Keyframes, Stagger, StaggerOrigin, Timing, animate_keyframes,
 };
 
 use crate::components::ui::hatch;
@@ -22,6 +27,18 @@ use crate::theme;
 
 /// Size of a tile's glyph.
 const TILE_ICON_SIZE: f32 = 14.0;
+
+/// How long a tile takes to take its place.
+const TILE_ENTER_DURATION: Duration = Duration::from_millis(400);
+
+/// Pause before the first tile moves.
+const TILE_ENTER_HOLD: Duration = Duration::from_millis(700);
+
+/// Gap between neighbouring tiles' entrances.
+const TILE_ENTER_STAGGER: Duration = Duration::from_millis(90);
+
+/// Distance a tile rises as it enters.
+const TILE_ENTER_LIFT: f32 = 8.0;
 
 /// Corner radius of the rounded pair on a feature tile.
 const TILE_RADIUS: f32 = 16.0;
@@ -163,10 +180,12 @@ fn paint_hatch(hatch: Hatch, bounds: Bounds<Pixels>, window: &mut Window) {
 }
 
 /// Hero band: two project halves side by side.
-pub(crate) fn hero() -> Div {
+pub(crate) fn hero(window: &mut Window, cx: &mut App) -> Div {
     div()
         .flex()
         .child(half(
+            window,
+            cx,
             &CADIOTHEKA_HEADER,
             TileKind::Features,
             CADIOTHEKA_FEATURES,
@@ -175,6 +194,8 @@ pub(crate) fn hero() -> Div {
         ))
         .child(div().w(px(1.0)).bg(theme::RULE))
         .child(half(
+            window,
+            cx,
             &COMING_SOON_HEADER,
             TileKind::Reserved(RESERVED_TILE_COUNT),
             &[],
@@ -188,6 +209,8 @@ const CADIOTHEKA_VISIT: &str = "https://cadiotheka.com/";
 
 /// One half of the hero band.
 fn half(
+    window: &mut Window,
+    cx: &mut App,
     header: &HalfHeader,
     tiles: TileKind,
     features: &'static [Feature],
@@ -236,7 +259,7 @@ fn half(
                         .text_color(theme::TERTIARY)
                         .child(header.description),
                 )
-                .child(tile_grid(&tiles, features)),
+                .child(tile_grid(&tiles, features, window, cx)),
         )
 }
 
@@ -291,65 +314,115 @@ fn header_row(header: &HalfHeader, links: bool) -> Div {
         )
 }
 
+/// A hero tile, fading and rising into place as the band opens.
+fn tile_cell(
+    kind: &'static str,
+    index: usize,
+    count: usize,
+    cell: Div,
+    window: &mut Window,
+    cx: &mut App,
+) -> Div {
+    let frames = Keyframes::try_new([Keyframe::new(0.0, 0.0), Keyframe::new(1.0, 1.0)])
+        .expect("static keyframes are valid");
+    let value = animate_keyframes(
+        (kind, format!("tile-{index}")),
+        &frames,
+        Timing::new(TILE_ENTER_DURATION)
+            .delay(
+                (TILE_ENTER_HOLD
+                    + Stagger::new(TILE_ENTER_STAGGER, StaggerOrigin::First).delay(index, count))
+                .into(),
+            )
+            .ease(Easing::EaseOut),
+        window,
+        cx,
+    )
+    .value;
+
+    cell.relative()
+        .top(px(TILE_ENTER_LIFT * (1.0 - value)))
+        .opacity(value)
+}
+
 /// The tile area of one half.
-fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
+fn tile_grid(
+    tiles: &TileKind,
+    features: &'static [Feature],
+    window: &mut Window,
+    cx: &mut App,
+) -> Div {
     let cells: Vec<Div> = match tiles {
         TileKind::Features => features
             .iter()
             .enumerate()
             .map(|(index, feature)| {
-                round_tile(
-                    div()
-                        .p(px(12.0))
-                        .bg(theme::BASE)
-                        .border(px(1.0))
-                        .border_color(theme::RULE)
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap(px(8.0))
-                                .text_size(px(12.0))
-                                .font_weight(gpui::FontWeight::SEMIBOLD)
-                                .child((feature.icon)(TILE_ICON_SIZE))
-                                .child(feature.title),
-                        )
-                        .child(
-                            div()
-                                .text_size(px(12.0))
-                                .text_color(theme::TERTIARY)
-                                .child(feature.body),
-                        ),
+                tile_cell(
+                    "hero-features",
                     index,
+                    features.len(),
+                    round_tile(
+                        div()
+                            .p(px(12.0))
+                            .bg(theme::BASE)
+                            .border(px(1.0))
+                            .border_color(theme::RULE)
+                            .child(
+                                div()
+                                    .flex()
+                                    .items_center()
+                                    .gap(px(8.0))
+                                    .text_size(px(12.0))
+                                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                                    .child((feature.icon)(TILE_ICON_SIZE))
+                                    .child(feature.title),
+                            )
+                            .child(
+                                div()
+                                    .text_size(px(12.0))
+                                    .text_color(theme::TERTIARY)
+                                    .child(feature.body),
+                            ),
+                        index,
+                    ),
+                    window,
+                    cx,
                 )
             })
             .collect(),
         TileKind::Reserved(count) => (0..*count)
             .map(|index| {
                 let (title, body) = RESERVED_PLACEHOLDER;
-                round_tile(
-                    div()
-                        .p(px(12.0))
-                        .border_dashed()
-                        .border(px(1.0))
-                        .border_color(theme::RULE)
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap(px(8.0))
-                                .text_size(px(12.0))
-                                .font_weight(gpui::FontWeight::SEMIBOLD)
-                                .child(ghost(TILE_ICON_SIZE, theme::SECONDARY))
-                                .child(title),
-                        )
-                        .child(
-                            div()
-                                .text_size(px(12.0))
-                                .text_color(theme::TERTIARY)
-                                .child(body),
-                        ),
+                tile_cell(
+                    "hero-reserved",
                     index,
+                    *count,
+                    round_tile(
+                        div()
+                            .p(px(12.0))
+                            .border_dashed()
+                            .border(px(1.0))
+                            .border_color(theme::RULE)
+                            .child(
+                                div()
+                                    .flex()
+                                    .items_center()
+                                    .gap(px(8.0))
+                                    .text_size(px(12.0))
+                                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                                    .child(ghost(TILE_ICON_SIZE, theme::SECONDARY))
+                                    .child(title),
+                            )
+                            .child(
+                                div()
+                                    .text_size(px(12.0))
+                                    .text_color(theme::TERTIARY)
+                                    .child(body),
+                            ),
+                        index,
+                    ),
+                    window,
+                    cx,
                 )
             })
             .collect(),

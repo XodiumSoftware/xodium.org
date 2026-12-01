@@ -113,8 +113,8 @@ impl Render for App {
                     .border_l(px(1.0))
                     .border_r(px(1.0))
                     .border_color(theme::RULE)
-                    .child(header())
-                    .child(banded(hero()))
+                    .child(header(window, cx))
+                    .child(banded(hero(window, cx)))
                     .child(banded(subprojects()))
                     .child(banded(footer()))
                     .with_animation(
