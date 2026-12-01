@@ -75,7 +75,12 @@ pub(crate) fn subprojects() -> Div {
                                 }),
                         ),
                 )
-                .child(div().text_size(px(12.0)).opacity(0.7).child(item.desc))
+                .child(
+                    div()
+                        .text_size(px(12.0))
+                        .text_color(theme::TERTIARY)
+                        .child(item.desc),
+                )
         }),
     )
 }

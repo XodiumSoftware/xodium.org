@@ -164,7 +164,7 @@ fn half(
         .child(
             div()
                 .text_size(px(12.0))
-                .opacity(0.7)
+                .text_color(theme::TERTIARY)
                 .child(header.description),
         )
         .child(tile_grid(&tiles, features))
@@ -185,7 +185,7 @@ fn header_row(header: &HalfHeader) -> Div {
                 .child(
                     div()
                         .text_size(px(12.0))
-                        .opacity(0.5)
+                        .text_color(theme::TERTIARY)
                         .child(header.established),
                 ),
         )
@@ -209,7 +209,12 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
                             .child((feature.icon)(TILE_ICON_SIZE))
                             .child(feature.title),
                     )
-                    .child(div().text_size(px(12.0)).opacity(0.6).child(feature.body))
+                    .child(
+                        div()
+                            .text_size(px(12.0))
+                            .text_color(theme::TERTIARY)
+                            .child(feature.body),
+                    )
             })
             .collect(),
         TileKind::Reserved(count) => (0..*count)
@@ -227,7 +232,12 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
                             .child(ghost(TILE_ICON_SIZE))
                             .child(title),
                     )
-                    .child(div().text_size(px(12.0)).opacity(0.6).child(body))
+                    .child(
+                        div()
+                            .text_size(px(12.0))
+                            .text_color(theme::TERTIARY)
+                            .child(body),
+                    )
             })
             .collect(),
     };
