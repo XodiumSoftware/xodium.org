@@ -123,7 +123,7 @@ xodium.org/
 │   └── components/
 │       ├── layout/       # Header, Hero, Subprojects, Footer
 │       └── ui/           # ascii_art, spotlight, icons/
-├── public/               # Static assets
+├── assets/               # Media: fonts/ embedded, static/ copied to dist
 ├── index.html            # Trunk entry template
 ├── justfile              # Task runner
 ├── Trunk.toml            # Trunk configuration

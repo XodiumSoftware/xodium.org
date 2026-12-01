@@ -7,7 +7,7 @@ _default:
     @just --list
 
 _dist := "dist"
-_wasm := "target/wasm32-unknown-unknown/release/xodiumweb.wasm"
+_wasm := "target/wasm32-unknown-unknown/release/xodium.wasm"
 
 lint:
     cargo clippy --all-targets --all-features -- -W clippy::pedantic -D warnings

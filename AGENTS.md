@@ -2,7 +2,7 @@
 
 ## Project at a Glance
 
-- **Name:** xodiumweb
+- **Name:** xodium
 - **Type:** Single-page site rendered to a canvas
 - **Framework:** GPUI (Zed's GPU-accelerated Rust UI framework), web backend
 - **Build Tool:** Trunk
@@ -142,12 +142,21 @@ src/
 │       └── icons/
 │           └── ...          # One SVG payload per file
 
-public/                        # Not referenced by index.html today
 index.html                     # Trunk entry template
 Trunk.toml                     # Trunk config, incl. COOP/COEP headers
 .cargo/config.toml             # Default build target
-assets/fonts/                  # TTFs embedded with include_bytes!
+
+assets/                        # Non-code media
+├── logo.svg
+├── fonts/                     # Embedded with include_bytes!
+└── static/                    # Copied to dist by index.html
+    ├── favicon.svg
+    └── _headers               # Cloudflare CSP
 ```
+
+Only `assets/static/` reaches `dist/`, and only because `index.html` declares
+each file with `rel="copy-file"`. Everything else under `assets/` is compiled
+into the WASM or used by tooling, never served.
 
 ### Key Conventions
 
@@ -265,7 +274,7 @@ If the mark needs to track band width, that has to be computed at the call site.
 - **WebGPU required** for the primary path; `WebBackendPreference::Auto` falls back
   to WebGL.
 - **Nightly toolchain** is not optional while `wasm_thread` is in the graph.
-- `public/` ships `favicon.svg` (wired in `index.html`) and `_headers`, a
+- `assets/static/` ships `favicon.svg` (wired in `index.html`) and `_headers`, a
   Cloudflare CSP from the previous build that `index.html` does not consume yet.
 
 ## Claude Code Workflow
