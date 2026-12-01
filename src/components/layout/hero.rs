@@ -8,7 +8,8 @@ use gpui::{
     StatefulInteractiveElement, Styled, Window, canvas, div, px,
 };
 use gpui_base::motion::{
-    Easing, Keyframe, Keyframes, Stagger, StaggerOrigin, Timing, animate_keyframes,
+    Easing, Keyframe, Keyframes, Stagger, StaggerOrigin, Timing, Transition, animate_keyframes,
+    transition,
 };
 
 use crate::components::ui::hatch;
@@ -219,20 +220,46 @@ fn half(
 ) -> Stateful<Div> {
     let links = visit_href.is_some();
 
+    let hover: gpui::Entity<bool> = window.use_keyed_state(
+        gpui::ElementId::NamedChild(
+            gpui::ElementId::Name("hero-half-hover".into()).into(),
+            header.title.into(),
+        ),
+        cx,
+        |_, _| false,
+    );
+    let target: gpui::Hsla = gpui::transparent_black();
+    let hovered = *hover.read(cx);
+
+    let border: gpui::Hsla = transition(
+        ("hero-half-border", header.title),
+        if hovered {
+            theme::PRIMARY.into()
+        } else {
+            target
+        },
+        Transition::new(Duration::from_millis(180)).easing(Easing::EaseOut),
+        window,
+        cx,
+    );
+
     div()
         .id(header.title)
         .group(header.title)
         .relative()
         .border(px(1.0))
-        .border_color(gpui::transparent_black())
+        .border_color(border)
         .flex_1()
         .flex()
         .flex_col()
         .gap(px(16.0))
         .p(px(24.0))
-        .when(visit_href.is_some(), |this| {
-            this.cursor_pointer()
-                .hover(|style| style.border_color(theme::PRIMARY))
+        .when(visit_href.is_some(), Styled::cursor_pointer)
+        .on_hover(move |hovered, _, cx| {
+            hover.update(cx, |flag, cx| {
+                *flag = *hovered;
+                cx.notify();
+            });
         })
         .when_some(visit_href, |this, href| {
             this.on_click(|_, _, cx| cx.open_url(href))
