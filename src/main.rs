@@ -1,5 +1,15 @@
 //! Web entry point for the site.
 
+use std::borrow::Cow;
+use std::cell::RefCell;
+
+use gpui::{
+    App as GpuiApp, AppContext, ApplicationHandle, Bounds, WindowBounds, WindowOptions, px, size,
+};
+use gpui_platform::WebBackendPreference;
+
+use crate::app::App as RootView;
+
 /// Root view: the sheet bands.
 mod app;
 
@@ -51,16 +61,6 @@ mod components {
         }
     }
 }
-
-use std::borrow::Cow;
-use std::cell::RefCell;
-
-use gpui::{
-    App as GpuiApp, AppContext, ApplicationHandle, Bounds, WindowBounds, WindowOptions, px, size,
-};
-use gpui_platform::WebBackendPreference;
-
-use crate::app::App as RootView;
 
 thread_local! {
     static APPLICATION: RefCell<Option<ApplicationHandle>> = const { RefCell::new(None) };
