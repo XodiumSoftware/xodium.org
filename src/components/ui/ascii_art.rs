@@ -1,6 +1,8 @@
 //! ASCII mark for the header band.
 
-use gpui::{Div, ParentElement, Styled, div, px, rgb};
+use gpui::{Div, ParentElement, Styled, div, px};
+
+use crate::theme;
 
 /// ASCII glyph block spelling "XODIUM" for the drawing header.
 pub(crate) const XODIUM_ASCII_ART: &str = r"
@@ -21,6 +23,6 @@ pub(crate) fn ascii_art(size: f32) -> Div {
         .font_family("Lilex")
         .text_size(px(size))
         .line_height(px(size * 1.15))
-        .text_color(rgb(0xe8_e8_e8))
+        .text_color(theme::TERTIARY)
         .child(XODIUM_ASCII_ART)
 }

@@ -39,8 +39,8 @@ pub(crate) const SECONDARY: Rgba = Rgba {
 
 /// Supporting text, dimmed from [`SECONDARY`].
 pub(crate) const TERTIARY: Rgba = Rgba {
-    r: 0x98u8 as f32 / 255.0,
-    g: 0x97u8 as f32 / 255.0,
-    b: 0x96u8 as f32 / 255.0,
+    r: 0x8au8 as f32 / 255.0,
+    g: 0x89u8 as f32 / 255.0,
+    b: 0x88u8 as f32 / 255.0,
     a: 1.0,
 };
