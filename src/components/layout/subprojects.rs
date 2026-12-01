@@ -42,6 +42,9 @@ const BAND_HEIGHT: f32 = 96.0;
 /// Size of the arrow beside a card's title.
 const ARROW_SIZE: f32 = 11.0;
 
+/// Opacity of the arrow while its card is not hovered.
+const ARROW_OPACITY: f32 = 0.7;
+
 /// Equal-width subproject cards, below the hero.
 pub(crate) fn subprojects() -> Div {
     div().h(px(BAND_HEIGHT)).flex().overflow_hidden().children(
@@ -65,9 +68,11 @@ pub(crate) fn subprojects() -> Div {
                         .gap(px(6.0))
                         .child(div().text_size(px(14.0)).child(item.title))
                         .child(
-                            div()
-                                .group_hover("subproject", |style| style.text_color(theme::PRIMARY))
-                                .child(arrow_ne_right(ARROW_SIZE)),
+                            arrow_ne_right(ARROW_SIZE, theme::SECONDARY)
+                                .opacity(ARROW_OPACITY)
+                                .group_hover("subproject", |style| {
+                                    style.opacity(1.0).text_color(theme::PRIMARY)
+                                }),
                         ),
                 )
                 .child(div().text_size(px(12.0)).opacity(0.7).child(item.desc))

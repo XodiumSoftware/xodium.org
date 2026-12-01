@@ -112,6 +112,7 @@ is preserved byte-for-byte.
 
 | Function           | File                 | Purpose                             |
 | ------------------ | -------------------- | ----------------------------------- |
+| `arrow_ne_right`   | `arrow_ne_right.rs`  | Up-right arrow for the subprojects  |
 | `arrow_right`      | `arrow_right.rs`     | Right arrow for the call-to-action  |
 | `branch`           | `branch.rs`          | "Open source" feature glyph         |
 | `buy_me_a_coffee`  | `buy_me_a_coffee.rs` | Buy Me a Coffee cup                 |
@@ -130,6 +131,7 @@ is preserved byte-for-byte.
 src/
 ├── main.rs                    # Web entry, declares the whole module tree
 ├── app.rs                     # Root view
+├── theme.rs                   # Palette tokens
 ├── components/
 │   ├── layout/                # Bands, stacked top to bottom
 │   │   ├── header.rs
@@ -176,8 +178,20 @@ into the WASM or used by tooling, never served.
   "simplify" the delimiter; it will not compile.
 - **Icons need a `text_color` to render at all.** `Svg::data` rasterises the payload
   to an alpha mask and tints it with the element's `text_color`; with no colour set
-  nothing is painted. Each icon sets `theme::BASE_CONTENT` itself, so callers only
-  pick a size. The `fill` inside the payload is ignored.
+  nothing is painted. The `fill` inside the payload is ignored. Most icons set
+  `theme::SECONDARY` themselves, so callers only pick a size.
+- **`Svg` does not inherit `text_color`.** It paints from its own computed style, and
+  `Style` starts from `Style::default()` rather than inheriting; the
+  `window.text_style_stack` that `Div` passes to its children is never read by
+  `Svg::paint`. A wrapper's colour therefore cannot reach an icon. To recolour one,
+  give the icon a colour parameter (`arrow_ne_right`) and put `hover`/`group_hover`
+  on the `Svg` itself.
+- **Malformed SVG fails silently.** An invalid payload — an unquoted attribute, say
+  — makes `usvg` reject the whole document, and the error is swallowed by `log_err`,
+  leaving the icon blank with only a console line to show for it.
+- **Colours come from `theme.rs`.** Components reference tokens rather than hex
+  literals. `gpui::rgb` is not `const`, so each token is a direct `Rgba` literal with
+  `u8` suffixes, which also keeps clippy from reading the casts as precision loss.
 - **`currentColor` does not survive the port.** Anything that relied on inheriting
   colour has a hard-coded hex instead; the hover colour is applied by the caller via
   `.hover(|style| style.text_color(..))`.

@@ -1,15 +1,13 @@
 //! Upward-right arrow, for the subproject cards.
 
-use gpui::{Styled, Svg, px, svg};
-
-use crate::theme;
+use gpui::{Hsla, Styled, Svg, px, svg};
 
 /// Upward-right arrow, for the subproject cards.
-pub(crate) fn arrow_ne_right(size: f32) -> Svg {
-    svg()
-        .data(RAW.as_bytes())
-        .size(px(size))
-        .text_color(theme::SECONDARY)
+///
+/// `Svg` paints from its own style rather than the inherited text style, so the
+/// colour is a parameter instead of something an ancestor can supply.
+pub(crate) fn arrow_ne_right(size: f32, color: impl Into<Hsla>) -> Svg {
+    svg().data(RAW.as_bytes()).size(px(size)).text_color(color)
 }
 
 #[allow(clippy::needless_raw_string_hashes)]
