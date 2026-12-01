@@ -37,8 +37,8 @@ const SUBPROJECT_ITEMS: &[SubprojectItem] = &[
     },
 ];
 
-/// Height of the band.
-const BAND_HEIGHT: f32 = 96.0;
+/// Least height the band takes, before its content grows it.
+const BAND_MIN_HEIGHT: f32 = 96.0;
 
 /// Size of the arrow beside a card's title.
 const ARROW_SIZE: f32 = 11.0;
@@ -48,8 +48,10 @@ const ARROW_OPACITY: f32 = 0.7;
 
 /// Equal-width subproject cards, below the hero.
 pub(crate) fn subprojects() -> Div {
-    div().h(px(BAND_HEIGHT)).flex().overflow_hidden().children(
-        SUBPROJECT_ITEMS.iter().enumerate().map(|(index, item)| {
+    div()
+        .min_h(px(BAND_MIN_HEIGHT))
+        .flex()
+        .children(SUBPROJECT_ITEMS.iter().enumerate().map(|(index, item)| {
             div()
                 .id(("subproject", index))
                 .group("subproject")
@@ -57,6 +59,7 @@ pub(crate) fn subprojects() -> Div {
                     this.border_l(px(1.0)).border_color(theme::RULE)
                 })
                 .flex_1()
+                .min_w_0()
                 .flex()
                 .flex_col()
                 .justify_center()
@@ -86,10 +89,11 @@ pub(crate) fn subprojects() -> Div {
                 )
                 .child(
                     div()
+                        .min_w_0()
                         .text_size(px(12.0))
                         .text_color(theme::TERTIARY)
+                        .whitespace_normal()
                         .child(item.desc),
                 )
-        }),
-    )
+        }))
 }

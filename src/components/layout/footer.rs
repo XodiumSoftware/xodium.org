@@ -52,17 +52,17 @@ const FOOTER_ICON_LINKS: &[FooterIconLink] = &[
     FooterIconLink {
         href: "https://github.com/XodiumSoftware/xodium.org",
         icon: github,
-        width: 13.6,
+        width: 12.9,
     },
     FooterIconLink {
         href: "https://buymeacoffee.com/illyrius",
         icon: buy_me_a_coffee,
-        width: 9.7,
+        width: 9.2,
     },
 ];
 
 /// Font size of a footer label.
-const LABEL_SIZE: f32 = 12.0;
+const LABEL_SIZE: f32 = 10.4;
 
 /// Blueprint footer: the site's closing line of links.
 pub(crate) fn footer() -> Div {

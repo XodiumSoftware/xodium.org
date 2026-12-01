@@ -259,6 +259,7 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
                                 .flex()
                                 .items_center()
                                 .gap(px(8.0))
+                                .text_size(px(12.0))
                                 .font_weight(gpui::FontWeight::SEMIBOLD)
                                 .child((feature.icon)(TILE_ICON_SIZE))
                                 .child(feature.title),
@@ -286,6 +287,7 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
                                 .flex()
                                 .items_center()
                                 .gap(px(8.0))
+                                .text_size(px(12.0))
                                 .font_weight(gpui::FontWeight::SEMIBOLD)
                                 .child(ghost(TILE_ICON_SIZE, theme::SECONDARY))
                                 .child(title),
