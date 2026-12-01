@@ -11,14 +11,15 @@ rustdoc on each component explains its own purpose.
 
 ## File placement
 
-Every directory declares its modules in a `mod.rs`. Components live in one of three
-buckets, and the bucket decides both the path and the `mod.rs` that registers it:
+There are no `mod.rs` files. The whole module tree is declared inline in
+`src/main.rs`, one `mod … { … }` block per directory. Components live in one of
+three buckets, and the bucket decides both the path and the block that registers it:
 
 | Bucket                                         | Path                                | Registered in                        |
 | ---------------------------------------------- | ----------------------------------- | ------------------------------------ |
-| Page band (a region of the single-page layout) | `src/components/layout/{name}.rs`   | `src/components/layout/mod.rs`       |
-| UI primitive                                   | `src/components/ui/{name}.rs`       | `src/components/ui/mod.rs`           |
-| Icon                                           | `src/components/ui/icons/{name}.rs` | `src/components/ui/icons/mod.rs`     |
+| Page band (a region of the single-page layout) | `src/components/layout/{name}.rs`   | the `layout` block in `src/main.rs`  |
+| UI primitive                                   | `src/components/ui/{name}.rs`       | the `ui` block in `src/main.rs`      |
+| Icon                                           | `src/components/ui/icons/{name}.rs` | the `icons` block in `src/main.rs`   |
 
 A page band is a `Div` stacked by `src/app.rs`; add it to the band tables and the
 reading order in `AGENTS.md` as well. A component that never joins the page layout
@@ -63,8 +64,8 @@ Omit any of the three and the element is inert or undispatchable. There is no
 2. Write the function returning `Div` or `Svg`.
 3. Add rustdoc explaining purpose, and any constraint whose removal would cause a
    bug a reader could not spot locally.
-4. Register the module with `pub mod {name};` in that directory's `mod.rs`, keeping
-   the doc comment on each declaration.
+4. Register the module with `pub(crate) mod {name};` in the matching block of
+   `src/main.rs`, keeping the doc comment on each declaration.
 5. Wire it into `src/app.rs` (page bands) or the parent component.
 
 ## Verification

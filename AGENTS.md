@@ -76,8 +76,8 @@ These also exist as `just` recipes (`just lint`, `just fmt-check`, `just deps-ch
 | `main.rs` | Web entry: declares the module tree, opens the window    |
 | `app.rs`  | Root view; stacks the bands in reading order             |
 
-There is no `lib.rs`. The crate is a binary, so `main.rs` owns the module
-declarations and `components/mod.rs` holds the component subtree.
+There is no `lib.rs` and no `mod.rs`. The crate is a binary, so `main.rs` owns
+`app`, and the entire `components` subtree is declared inline inside it.
 
 ### Page Layout (`App` view)
 
@@ -128,22 +128,18 @@ is preserved byte-for-byte.
 
 ```
 src/
-├── main.rs                    # Web entry, module declarations
+├── main.rs                    # Web entry, declares the whole module tree
 ├── app.rs                     # Root view
 ├── components/
-│   ├── mod.rs
 │   ├── layout/                # Bands, stacked top to bottom
-│   │   ├── mod.rs
 │   │   ├── header.rs
 │   │   ├── hero.rs
 │   │   ├── subprojects.rs
 │   │   └── footer.rs
 │   └── ui/
-│       ├── mod.rs
 │       ├── ascii_art.rs
 │       ├── spotlight.rs
 │       └── icons/
-│           ├── mod.rs
 │           └── ...          # One SVG payload per file
 
 public/                        # Not referenced by index.html today
@@ -155,9 +151,9 @@ assets/fonts/                  # TTFs embedded with include_bytes!
 
 ### Key Conventions
 
-- **Modules are declared in `mod.rs` files**, one per directory. There are no
-  re-export barrels; call sites use full paths such as
-  `crate::components::ui::icons::github::github`.
+- **No `mod.rs` files.** The module tree is declared inline in `main.rs`, one
+  `mod … { … }` block per directory. There are no re-export barrels; call sites use
+  full paths such as `crate::components::ui::icons::github::github`.
 - All Clippy warnings enabled; run with `-W clippy::pedantic -D warnings`.
 - `missing_docs = "deny"`, `unsafe_code = "deny"` in `[lints.rust]`.
 - **Do not add `//` line comments.** Use `///` doc comments (or `//!` module
@@ -316,7 +312,7 @@ CI uses the nightly toolchain to match `rust-toolchain.toml`.
 ## Adding a New Section
 
 1. Create `src/components/layout/{section}.rs` returning `Div`
-2. Add `pub mod {section};` to `src/components/layout/mod.rs`
+2. Add `pub(crate) mod {section};` to the `layout` block in `src/main.rs`
 3. Add a rustdoc comment to the module declaration
 4. Chain it into `src/app.rs`
 
@@ -324,7 +320,7 @@ CI uses the nightly toolchain to match `rust-toolchain.toml`.
 
 1. Determine category (`layout`, `ui`, or `ui/icons`)
 2. Create the file in that directory
-3. Add the module declaration to that directory's `mod.rs`
+3. Add the module declaration to the matching block in `src/main.rs`
 4. Add a rustdoc comment explaining its purpose
 
 No `AGENTS.md` edit is needed unless the component joins the page layout.
