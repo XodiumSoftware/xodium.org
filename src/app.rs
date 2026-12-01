@@ -1,12 +1,11 @@
 //! Root view: the sheet bands, ported from the Leptos layout.
 
-use std::cell::Cell;
-use std::rc::Rc;
 use std::time::Duration;
 
 use gpui::{
     Animation, AnimationExt, Context, Div, InteractiveElement, IntoElement, ParentElement, Pixels,
-    Render, ScrollEvent, Styled, Window, div, ease_out_quint, px,
+    Render, ScrollEvent, ScrollHandle, StatefulInteractiveElement, Styled, Window, div,
+    ease_out_quint, point, px,
 };
 
 use crate::components::layout::{
@@ -30,37 +29,32 @@ const FRAME_INSET: f32 = 18.0;
 ///
 /// The page scrolls itself rather than relying on overflow scrolling: the wheel only
 /// moves a target offset, and each frame eases toward it, so notched wheels glide
-/// instead of jumping.
+/// instead of jumping. The offset is applied to the page column's scroll handle, so
+/// gliding shifts painted children without re-running layout.
 pub(crate) struct App {
-    /// Offset the page is drawn at, in pixels from the top of the content.
-    offset: Pixels,
-    /// Offset the wheel is asking for.
+    /// Offset the wheel is asking for, as a distance from the top of the content.
     target: Pixels,
-    /// Height of the viewport, updated during layout.
-    viewport_height: Pixels,
-    /// Height of the scrolling content, updated during layout.
-    content_height: Rc<Cell<Pixels>>,
+    /// Paint-time scroll offset of the page column.
+    scroll_handle: ScrollHandle,
 }
 
 impl App {
     /// Creates the root view with the page at the top.
     pub(crate) fn new() -> Self {
         Self {
-            offset: px(0.0),
             target: px(0.0),
-            viewport_height: px(0.0),
-            content_height: Rc::new(Cell::new(px(0.0))),
+            scroll_handle: ScrollHandle::new(),
         }
     }
 
     /// Highest offset the content allows, in pixels from the top.
     fn max_offset(&self) -> Pixels {
-        (self.content_height.get() - self.viewport_height).max(px(0.0))
+        self.scroll_handle.max_offset().y
     }
 }
 
 fn clamp_offset(offset: Pixels, max_offset: Pixels) -> Pixels {
-    offset.clamp(-max_offset, px(0.0))
+    offset.clamp(px(0.0), max_offset.max(px(0.0)))
 }
 
 /// Draws a rule above a band, separating it from the one before.
@@ -73,22 +67,16 @@ fn banded(band: impl IntoElement) -> Div {
 
 impl Render for App {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.viewport_height = window.viewport_size().height;
         self.target = clamp_offset(self.target, self.max_offset());
 
         let available = window.viewport_size().width;
         let inset = ((available - px(COLUMN_MAX_WIDTH)) / 2.0).max(px(FRAME_INSET));
 
-        let from = self.offset;
+        let from = -self.scroll_handle.offset().y;
         let target = self.target;
-        let content_height = self.content_height.clone();
+        let scroll_handle = self.scroll_handle.clone();
 
         div()
-            .on_children_prepainted(move |bounds, _, _cx| {
-                if let Some(bounds) = bounds.first() {
-                    content_height.set(bounds.size.height);
-                }
-            })
             .id("page")
             .relative()
             .size_full()
@@ -98,18 +86,19 @@ impl Render for App {
             .on_scroll(cx.listener(|this, event: &ScrollEvent, _, cx| {
                 let delta = event.delta.pixel_delta(px(SCROLL_LINE_HEIGHT)).y;
                 let max = this.max_offset();
-                this.offset = clamp_offset(this.target, max);
-                this.target = clamp_offset(this.target + delta, max);
+                this.target = clamp_offset(this.target - delta, max);
                 cx.notify();
             }))
             .child(
                 div()
+                    .id("page-column")
                     .flex()
                     .flex_col()
                     .absolute()
                     .top(px(0.0))
                     .left(inset)
                     .right(inset)
+                    .track_scroll(&scroll_handle)
                     .border_l(px(1.0))
                     .border_r(px(1.0))
                     .border_color(theme::RULE)
@@ -120,7 +109,11 @@ impl Render for App {
                     .with_animation(
                         "page-scroll",
                         Animation::new(SCROLL_DURATION).with_easing(ease_out_quint()),
-                        move |this, progress| this.top(from + (target - from) * progress),
+                        move |this, progress| {
+                            scroll_handle
+                                .set_offset(point(px(0.0), -(from + (target - from) * progress)));
+                            this
+                        },
                     ),
             )
     }

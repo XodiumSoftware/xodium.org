@@ -4,8 +4,8 @@ use std::time::Duration;
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Bounds, Div, InteractiveElement, ParentElement, Pixels, Stateful,
-    StatefulInteractiveElement, Styled, Window, canvas, div, px,
+    App, Div, InteractiveElement, ParentElement, Stateful, StatefulInteractiveElement, Styled,
+    Window, canvas, div, px,
 };
 use gpui_base::motion::{
     Easing, Keyframe, Keyframes, Stagger, StaggerOrigin, Timing, Transition, animate_keyframes,
@@ -166,17 +166,27 @@ const RESERVED_TILE_COUNT: usize = 3;
 /// Hatch pattern painted behind a half.
 #[derive(Clone, Copy)]
 enum Hatch {
-    /// A dot per cell of a square grid.
+    /// A dot per cell of a square grid, painted on a canvas.
     Dotted,
-    /// 45-degree lines.
+    /// 45-degree lines, drawn by the background shader.
     Diagonal,
 }
 
-/// Paints `hatch` across the given bounds.
-fn paint_hatch(hatch: Hatch, bounds: Bounds<Pixels>, window: &mut Window) {
+/// The background layer of a half.
+///
+/// Diagonal stripes are a shader-tiled background, a single quad per repaint;
+/// the dotted fill has no shader counterpart and stays on the canvas.
+fn hatch_layer(hatch: Hatch) -> Div {
+    let layer = div().absolute().top_0().left_0().size_full();
     match hatch {
-        Hatch::Dotted => hatch::paint_dotted(bounds, hatch::STEP, window),
-        Hatch::Diagonal => hatch::paint_diagonal(bounds, hatch::STEP, window),
+        Hatch::Diagonal => layer.bg(gpui::pattern_slash(theme::HATCH, 1.0, hatch::STEP - 1.0)),
+        Hatch::Dotted => layer.child(
+            canvas(
+                move |bounds, _, _| bounds,
+                move |bounds, _, window, _| hatch::paint_dotted(bounds, hatch::STEP, window),
+            )
+            .size_full(),
+        ),
     }
 }
 
@@ -264,15 +274,7 @@ fn half(
         .when_some(visit_href, |this, href| {
             this.on_click(|_, _, cx| cx.open_url(href))
         })
-        .child(
-            div().absolute().top_0().left_0().size_full().child(
-                canvas(
-                    move |bounds, _, _| bounds,
-                    move |bounds, _, window, _| paint_hatch(hatch, bounds, window),
-                )
-                .size_full(),
-            ),
-        )
+        .child(hatch_layer(hatch))
         .child(header_row(header, links))
         .child(
             div()
