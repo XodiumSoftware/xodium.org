@@ -81,6 +81,7 @@ pub(crate) fn subprojects() -> Div {
                         )
                         .child(
                             arrow_ne_right(ARROW_SIZE, theme::SECONDARY)
+                                .flex_shrink_0()
                                 .opacity(ARROW_OPACITY)
                                 .group_hover("subproject", |style| {
                                     style.opacity(1.0).text_color(theme::PRIMARY)

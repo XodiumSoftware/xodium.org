@@ -15,6 +15,7 @@ pub(crate) fn header() -> Div {
         .flex()
         .items_center()
         .gap(px(16.0))
+        .py(px(24.0))
         .px(px(24.0))
         .child(ascii_art(MARK_SIZE))
         .child(
