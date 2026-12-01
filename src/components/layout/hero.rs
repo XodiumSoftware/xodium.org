@@ -5,6 +5,7 @@ use gpui::{
     Div, InteractiveElement, ParentElement, Stateful, StatefulInteractiveElement, Styled, div, px,
 };
 
+use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 use crate::components::ui::icons::arrow_right::arrow_right;
 use crate::components::ui::icons::branch::branch;
 use crate::components::ui::icons::cadiotheka::cadiotheka;
@@ -19,6 +20,27 @@ use crate::theme;
 
 /// Size of a tile's glyph.
 const TILE_ICON_SIZE: f32 = 14.0;
+
+/// Corner radius of the rounded pair on a feature tile.
+const TILE_RADIUS: f32 = 16.0;
+
+/// Size of the arrow beside a half's name.
+const TITLE_ARROW_SIZE: f32 = 11.0;
+
+/// Which diagonal pair of corners each tile rounds, by index.
+///
+/// `true` rounds top-left and bottom-right; `false` rounds top-right and bottom-left.
+/// The sequence repeats so neighbouring tiles never share a pair.
+const TILE_SHAPES: [bool; 7] = [false, true, false, true, false, true, false];
+
+/// Rounds the diagonal pair belonging to `index`.
+fn round_tile(tile: Div, index: usize) -> Div {
+    if TILE_SHAPES[index % TILE_SHAPES.len()] {
+        tile.rounded_tl(px(TILE_RADIUS)).rounded_br(px(TILE_RADIUS))
+    } else {
+        tile.rounded_tr(px(TILE_RADIUS)).rounded_bl(px(TILE_RADIUS))
+    }
+}
 
 /// Size of a half's project mark.
 const MARK_SIZE: f32 = 40.0;
@@ -148,6 +170,7 @@ fn half(
 ) -> Stateful<Div> {
     div()
         .id(header.title)
+        .group(header.title)
         .flex_1()
         .flex()
         .flex_col()
@@ -160,7 +183,7 @@ fn half(
         .when_some(visit_href, |this, href| {
             this.on_click(|_, _, cx| cx.open_url(href))
         })
-        .child(header_row(header))
+        .child(header_row(header, visit_href.is_some()))
         .child(
             div()
                 .text_size(px(12.0))
@@ -171,7 +194,7 @@ fn half(
 }
 
 /// The heading row of a half.
-fn header_row(header: &HalfHeader) -> Div {
+fn header_row(header: &HalfHeader, links: bool) -> Div {
     div()
         .flex()
         .items_center()
@@ -181,7 +204,25 @@ fn header_row(header: &HalfHeader) -> Div {
             div()
                 .flex()
                 .flex_col()
-                .child(div().text_size(px(14.0)).child(header.title))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(px(6.0))
+                        .child(
+                            div()
+                                .text_size(px(14.0))
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .child(header.title),
+                        )
+                        .children(links.then(|| {
+                            arrow_ne_right(TITLE_ARROW_SIZE, theme::SECONDARY)
+                                .opacity(0.7)
+                                .group_hover(header.title, |style| {
+                                    style.opacity(1.0).text_color(theme::PRIMARY)
+                                })
+                        })),
+                )
                 .child(
                     div()
                         .text_size(px(12.0))
@@ -196,48 +237,57 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
     let cells: Vec<Div> = match tiles {
         TileKind::Features => features
             .iter()
-            .map(|feature| {
-                div()
-                    .p(px(12.0))
-                    .border(px(1.0))
-                    .border_color(theme::SECONDARY)
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap(px(8.0))
-                            .child((feature.icon)(TILE_ICON_SIZE))
-                            .child(feature.title),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(12.0))
-                            .text_color(theme::TERTIARY)
-                            .child(feature.body),
-                    )
+            .enumerate()
+            .map(|(index, feature)| {
+                round_tile(
+                    div()
+                        .p(px(12.0))
+                        .border(px(1.0))
+                        .border_color(theme::TERTIARY)
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap(px(8.0))
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .child((feature.icon)(TILE_ICON_SIZE))
+                                .child(feature.title),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(12.0))
+                                .text_color(theme::TERTIARY)
+                                .child(feature.body),
+                        ),
+                    index,
+                )
             })
             .collect(),
         TileKind::Reserved(count) => (0..*count)
-            .map(|_| {
+            .map(|index| {
                 let (title, body) = RESERVED_PLACEHOLDER;
-                div()
-                    .p(px(12.0))
-                    .border(px(1.0))
-                    .border_color(theme::SECONDARY)
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap(px(8.0))
-                            .child(ghost(TILE_ICON_SIZE))
-                            .child(title),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(12.0))
-                            .text_color(theme::TERTIARY)
-                            .child(body),
-                    )
+                round_tile(
+                    div()
+                        .p(px(12.0))
+                        .border(px(1.0))
+                        .border_color(theme::TERTIARY)
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap(px(8.0))
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .child(ghost(TILE_ICON_SIZE))
+                                .child(title),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(12.0))
+                                .text_color(theme::TERTIARY)
+                                .child(body),
+                        ),
+                    index,
+                )
             })
             .collect(),
     };

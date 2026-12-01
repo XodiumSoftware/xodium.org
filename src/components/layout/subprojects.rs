@@ -66,7 +66,12 @@ pub(crate) fn subprojects() -> Div {
                         .flex()
                         .items_center()
                         .gap(px(6.0))
-                        .child(div().text_size(px(14.0)).child(item.title))
+                        .child(
+                            div()
+                                .text_size(px(14.0))
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .child(item.title),
+                        )
                         .child(
                             arrow_ne_right(ARROW_SIZE, theme::SECONDARY)
                                 .opacity(ARROW_OPACITY)
