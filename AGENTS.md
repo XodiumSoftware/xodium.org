@@ -272,8 +272,7 @@ If the mark needs to track band width, that has to be computed at the call site.
 - Tiles are inert: no `.id()`, no click handler. Only the half's own click and the
   subproject cards navigate.
 - Reserved tiles are transparent and dashed, marked with the ghost glyph.
-- The unreleased half dims its body and draws its mark over a faint larger copy,
-  standing in for the blur the renderer cannot apply.
+- The unannounced half dims its body.
 - Still unported: tile entrance animation.
 
 ## Testing

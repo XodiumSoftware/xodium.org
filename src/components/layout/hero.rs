@@ -2,8 +2,8 @@
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, Bounds, Div, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful,
-    StatefulInteractiveElement, Styled, Window, canvas, div, px,
+    Bounds, Div, InteractiveElement, ParentElement, Pixels, Stateful, StatefulInteractiveElement,
+    Styled, Window, canvas, div, px,
 };
 
 use crate::components::ui::hatch;
@@ -31,12 +31,6 @@ const TITLE_ARROW_SIZE: f32 = 11.0;
 
 /// Opacity of a half whose project is not yet announced.
 const UNANNOUNCED_OPACITY: f32 = 0.6;
-
-/// Opacity of the faint copy of an unannounced mark.
-const HALO_OPACITY: f32 = 0.2;
-
-/// How far the faint copy of an unannounced mark spreads past it.
-const HALO_SPREAD: f32 = 3.0;
 
 /// Which diagonal pair of corners each tile rounds, by index.
 ///
@@ -246,46 +240,20 @@ fn half(
         )
 }
 
-/// A half's project mark.
-///
-/// An unannounced half's mark sits over a fainter, slightly larger copy of itself,
-/// which softens its edge in place of a blur the renderer cannot apply.
-fn mark_cell(
-    mark: fn(f32, gpui::Rgba) -> Stateful<gpui::Svg>,
-    title: &'static str,
-    links: bool,
-) -> AnyElement {
-    let icon = mark(MARK_SIZE, theme::SECONDARY).flex_shrink_0();
-
-    if links {
-        return icon
-            .group_hover(title, |style| style.text_color(theme::PRIMARY))
-            .into_any_element();
-    }
-
-    let halo = mark(MARK_SIZE + HALO_SPREAD, theme::SECONDARY).opacity(HALO_OPACITY);
-    div()
-        .flex()
-        .flex_shrink_0()
-        .relative()
-        .child(
-            div()
-                .absolute()
-                .top(px(-HALO_SPREAD / 2.0))
-                .left(px(-HALO_SPREAD / 2.0))
-                .child(halo),
-        )
-        .child(icon)
-        .into_any_element()
-}
-
-/// The heading row of a half.
+/// The tile area of one half.
 fn header_row(header: &HalfHeader, links: bool) -> Div {
     div()
         .flex()
         .items_center()
         .gap(px(12.0))
-        .children(header.mark.map(|mark| mark_cell(mark, header.title, links)))
+        .children(header.mark.map(|mark| {
+            let icon = mark(MARK_SIZE, theme::SECONDARY).flex_shrink_0();
+            if links {
+                icon.group_hover(header.title, |style| style.text_color(theme::PRIMARY))
+            } else {
+                icon
+            }
+        }))
         .child(
             div()
                 .flex()
