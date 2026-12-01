@@ -22,7 +22,7 @@ build:
     trunk build --release
 
 serve:
-    trunk serve --open
+    trunk serve
 
 clean:
     trunk clean
