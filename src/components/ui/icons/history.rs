@@ -2,9 +2,14 @@
 
 use gpui::{Styled, Svg, px, svg};
 
+use crate::theme;
+
 /// History glyph.
 pub(crate) fn history(size: f32) -> Svg {
-    svg().data(RAW.as_bytes()).size(px(size))
+    svg()
+        .data(RAW.as_bytes())
+        .size(px(size))
+        .text_color(theme::BASE_CONTENT)
 }
 
 #[allow(clippy::needless_raw_string_hashes)]

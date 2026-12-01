@@ -174,8 +174,10 @@ into the WASM or used by tooling, never served.
   contains `fill="#e8e8e8"`, so `r#"` is invalid and `r###"` is required — but the
   lint only sees the `"###;` terminator and reports a false positive. Do not
   "simplify" the delimiter; it will not compile.
-- **Icons bake their colour** (`#e8e8e8`) into the payload. `Svg::data` does not
-  inherit the element's `text_color`, so recolouring means editing the string.
+- **Icons need a `text_color` to render at all.** `Svg::data` rasterises the payload
+  to an alpha mask and tints it with the element's `text_color`; with no colour set
+  nothing is painted. Each icon sets `theme::BASE_CONTENT` itself, so callers only
+  pick a size. The `fill` inside the payload is ignored.
 - **`currentColor` does not survive the port.** Anything that relied on inheriting
   colour has a hard-coded hex instead; the hover colour is applied by the caller via
   `.hover(|style| style.text_color(..))`.
