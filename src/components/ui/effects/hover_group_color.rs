@@ -24,18 +24,23 @@ pub(crate) fn icon_tint(
     } else {
         (rest, rest_opacity)
     };
+    let curve = if hovered {
+        easing::ease_out()
+    } else {
+        easing::ease_in()
+    };
 
     let color: Hsla = transition(
         ElementId::NamedChild(id.clone().into(), "color".into()),
         target.0,
-        Transition::new(easing::ease_out_duration()).easing(easing::ease_out()),
+        Transition::new(easing::ease_out_duration()).easing(curve.clone()),
         window,
         cx,
     );
     let opacity: f32 = transition(
         ElementId::NamedChild(id.into(), "opacity".into()),
         target.1,
-        Transition::new(easing::ease_out_duration()).easing(easing::ease_out()),
+        Transition::new(easing::ease_out_duration()).easing(curve),
         window,
         cx,
     );

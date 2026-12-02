@@ -47,10 +47,15 @@ pub(crate) fn hover_color(
     );
 
     let is_hovered = hovered.read(cx).flag;
+    let curve = if is_hovered {
+        easing::ease_out()
+    } else {
+        easing::ease_in()
+    };
     let color: Hsla = transition(
         ElementId::NamedChild(id.into(), "tint".into()),
         if is_hovered { tint } else { rest },
-        Transition::new(easing::ease_out_duration()).easing(easing::ease_out()),
+        Transition::new(easing::ease_out_duration()).easing(curve),
         window,
         cx,
     );
