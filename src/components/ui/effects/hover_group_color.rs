@@ -1,6 +1,6 @@
 //! Eased tint an icon takes while its enclosing region is hovered.
 
-use gpui::{ElementId, Hsla, Stateful, Styled, Svg, Window, px};
+use gpui::{ElementId, Hsla, Styled, Window, px};
 use gpui_base::motion::{Transition, transition};
 
 use crate::components::ui::effects::easing;
@@ -49,6 +49,9 @@ pub(crate) fn icon_tint(
 }
 
 /// Sizes `icon` for the header row without touching its colour or opacity.
-pub(crate) fn sized_icon(icon: Stateful<Svg>, width: f32) -> Stateful<Svg> {
-    icon.w(px(width)).flex_shrink_0()
+///
+/// Pins both axes: `Svg` paints at its laid-out size, and a zero in either axis
+/// makes the renderer drop the icon.
+pub(crate) fn sized_icon<S: Styled>(icon: S, width: f32) -> S {
+    icon.w(px(width)).h(px(width)).flex_shrink_0()
 }

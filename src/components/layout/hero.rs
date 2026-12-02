@@ -393,7 +393,10 @@ fn tile_grid(
                                     .gap(px(8.0))
                                     .text_size(px(12.0))
                                     .font_weight(gpui::FontWeight::SEMIBOLD)
-                                    .child((feature.icon)(TILE_ICON_SIZE))
+                                    .child(sized_icon(
+                                        (feature.icon)(TILE_ICON_SIZE),
+                                        TILE_ICON_SIZE,
+                                    ))
                                     .child(feature.title),
                             )
                             .child(
@@ -429,7 +432,10 @@ fn tile_grid(
                                     .gap(px(8.0))
                                     .text_size(px(12.0))
                                     .font_weight(gpui::FontWeight::SEMIBOLD)
-                                    .child(ghost(TILE_ICON_SIZE, theme::SECONDARY))
+                                    .child(sized_icon(
+                                        ghost(TILE_ICON_SIZE, theme::SECONDARY),
+                                        TILE_ICON_SIZE,
+                                    ))
                                     .child(title),
                             )
                             .child(
