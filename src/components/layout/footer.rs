@@ -65,11 +65,16 @@ const FOOTER_ICON_LINKS: &[FooterIconLink] = &[
 const LABEL_SIZE: f32 = 10.4;
 
 /// Blueprint footer: the site's closing line of links.
+///
+/// It grows to fill whatever height the bands above leave, so the sheet's side rules
+/// always run to the bottom of the viewport on a short page.
 pub(crate) fn footer() -> Div {
     div()
         .flex()
+        .flex_1()
         .flex_wrap()
         .items_center()
+        .content_center()
         .justify_center()
         .gap(px(8.0))
         .py(px(24.0))

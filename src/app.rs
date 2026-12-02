@@ -96,6 +96,7 @@ impl Render for App {
                     .flex_col()
                     .absolute()
                     .top(px(0.0))
+                    .bottom(px(0.0))
                     .left(inset)
                     .right(inset)
                     .track_scroll(&scroll_handle)
