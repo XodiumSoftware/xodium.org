@@ -45,6 +45,8 @@ mod components {
             pub(crate) mod hover_color;
             /// Snapping hover tint driven by an enclosing group.
             pub(crate) mod hover_group_color;
+            /// Cursor-following glow inside a hovered region.
+            pub(crate) mod spotlight;
             /// Staggered entrance for a group of tiles.
             pub(crate) mod tile_enter;
         }

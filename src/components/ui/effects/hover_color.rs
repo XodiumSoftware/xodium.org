@@ -2,16 +2,20 @@
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, CursorStyle, Div, ElementId, Hsla, Stateful, StatefulInteractiveElement, Styled, Window,
+    App, CursorStyle, Div, ElementId, Hsla, InteractiveElement, MouseMoveEvent, Pixels, Point,
+    Stateful, StatefulInteractiveElement, Styled, Window,
 };
 use gpui_base::motion::{Transition, transition};
 
 use crate::components::ui::effects::easing;
 
-/// Whether the region an effect belongs to is under the pointer.
+/// Pointer state of the region an effect belongs to.
+#[derive(Clone, Copy)]
 struct Hovered {
     /// Set by the region's hover handler.
     flag: bool,
+    /// Last pointer position inside the region, in window coordinates.
+    pointer: Option<Point<Pixels>>,
 }
 
 /// What a hovered region reports back to its builder.
@@ -20,6 +24,8 @@ pub(crate) struct HoverRegion {
     pub(crate) color: Hsla,
     /// Whether the pointer is currently over the region.
     pub(crate) hovered: bool,
+    /// Last pointer position inside the region, in window coordinates.
+    pub(crate) pointer: Option<Point<Pixels>>,
     /// The region, with its cursor and hover handler attached.
     pub(crate) region: Stateful<Div>,
 }
@@ -43,10 +49,14 @@ pub(crate) fn hover_color(
     let hovered = window.use_keyed_state(
         ElementId::NamedChild(id.clone().into(), "hovered".into()),
         cx,
-        |_, _| Hovered { flag: false },
+        |_, _| Hovered {
+            flag: false,
+            pointer: None,
+        },
     );
 
-    let is_hovered = hovered.read(cx).flag;
+    let state = *hovered.read(cx);
+    let is_hovered = state.flag;
     let curve = if is_hovered {
         easing::ease_out()
     } else {
@@ -62,9 +72,18 @@ pub(crate) fn hover_color(
 
     let region = region
         .when_some(pointer, Styled::cursor)
-        .on_hover(move |state, _, cx| {
+        .on_hover({
+            let hovered = hovered.clone();
+            move |state, _, cx| {
+                hovered.update(cx, |hovered, cx| {
+                    hovered.flag = *state;
+                    cx.notify();
+                });
+            }
+        })
+        .on_mouse_move(move |event: &MouseMoveEvent, _, cx| {
             hovered.update(cx, |hovered, cx| {
-                hovered.flag = *state;
+                hovered.pointer = Some(event.position);
                 cx.notify();
             });
         });
@@ -72,6 +91,7 @@ pub(crate) fn hover_color(
     HoverRegion {
         color,
         hovered: is_hovered,
+        pointer: state.pointer,
         region,
     }
 }

@@ -8,6 +8,7 @@ use gpui::{
 
 use crate::components::ui::effects::hover_color::{HoverRegion, hover_color};
 use crate::components::ui::effects::hover_group_color::{icon_tint, sized_icon};
+use crate::components::ui::effects::spotlight::spotlight;
 use crate::components::ui::effects::tile_enter::enter;
 use crate::components::ui::hatch;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
@@ -242,6 +243,7 @@ fn half(
         HoverRegion {
             color: gpui::transparent_black(),
             hovered: false,
+            pointer: None,
             region,
         }
     };
@@ -250,7 +252,9 @@ fn half(
         .region
         .border(px(1.0))
         .border_color(hover.color)
+        .overflow_hidden()
         .child(hatch_layer(hatch))
+        .child(spotlight(hover.pointer, hover.hovered))
         .child(header_row(header, links, hover.hovered, window, cx))
         .child(
             div()
