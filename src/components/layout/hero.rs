@@ -6,7 +6,7 @@ use gpui::{
     div, px,
 };
 
-use crate::components::ui::effects::hover_color::{HoverRegion, HoverTint, hover_color};
+use crate::components::ui::effects::hover_color::{HoverTint, hover_color};
 use crate::components::ui::effects::spotlight::spotlight;
 use crate::components::ui::effects::tile_enter::enter;
 use crate::components::ui::effects::tint_transition::icon_tint;
@@ -232,25 +232,24 @@ fn half(
         None => region,
     };
 
-    let hover = if links {
-        hover_color(
-            format!("hero-half-{}", header.title),
-            region,
-            pointer,
+    let (border, background) = if links {
+        (
             HoverTint::new(gpui::transparent_black(), theme::PRIMARY),
             HoverTint::new(gpui::transparent_black(), theme::HOVER_FILL),
-            window,
-            cx,
         )
     } else {
-        HoverRegion {
-            color: gpui::transparent_black(),
-            background: gpui::transparent_black(),
-            hovered: false,
-            pointer: None,
-            region,
-        }
+        (HoverTint::none(), HoverTint::none())
     };
+
+    let hover = hover_color(
+        format!("hero-half-{}", header.title),
+        region,
+        pointer,
+        border,
+        background,
+        window,
+        cx,
+    );
 
     hover
         .region
