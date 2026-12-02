@@ -6,7 +6,7 @@ use gpui::{
     px,
 };
 
-use crate::components::ui::effects::hover_color::{HoverRegion, hover_color};
+use crate::components::ui::effects::hover_color::{HoverRegion, HoverTint, hover_color};
 use crate::components::ui::effects::hover_group_color::{icon_tint, sized_icon};
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 
@@ -76,8 +76,8 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
                 format!("subproject-{index}"),
                 card,
                 Some(gpui::CursorStyle::PointingHand),
-                gpui::transparent_black(),
-                gpui::transparent_black(),
+                HoverTint::none(),
+                HoverTint::new(gpui::transparent_black(), theme::HOVER_FILL),
                 window,
                 cx,
             );
@@ -98,6 +98,7 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
 
             hover
                 .region
+                .bg(hover.background)
                 .child(
                     div()
                         .flex()

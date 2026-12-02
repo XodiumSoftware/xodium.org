@@ -6,7 +6,7 @@ use gpui::{
     Styled, Window, canvas, div, px,
 };
 
-use crate::components::ui::effects::hover_color::{HoverRegion, hover_color};
+use crate::components::ui::effects::hover_color::{HoverRegion, HoverTint, hover_color};
 use crate::components::ui::effects::hover_group_color::{icon_tint, sized_icon};
 use crate::components::ui::effects::spotlight::spotlight;
 use crate::components::ui::effects::tile_enter::enter;
@@ -234,14 +234,15 @@ fn half(
             format!("hero-half-{}", header.title),
             region,
             pointer,
-            gpui::transparent_black(),
-            theme::PRIMARY.into(),
+            HoverTint::new(gpui::transparent_black(), theme::PRIMARY),
+            HoverTint::new(gpui::transparent_black(), theme::HOVER_FILL),
             window,
             cx,
         )
     } else {
         HoverRegion {
             color: gpui::transparent_black(),
+            background: gpui::transparent_black(),
             hovered: false,
             pointer: None,
             region,
@@ -252,6 +253,7 @@ fn half(
         .region
         .border(px(1.0))
         .border_color(hover.color)
+        .bg(hover.background)
         .overflow_hidden()
         .child(hatch_layer(hatch))
         .child(spotlight(hover.pointer, hover.hovered))

@@ -52,3 +52,11 @@ pub(crate) const TERTIARY: Rgba = Rgba {
     b: 0x88u8 as f32 / 255.0,
     a: 1.0,
 };
+
+/// Fill a surface takes while it is hovered.
+pub(crate) const HOVER_FILL: Rgba = Rgba {
+    r: 0xcdu8 as f32 / 255.0,
+    g: 0xcdu8 as f32 / 255.0,
+    b: 0xcdu8 as f32 / 255.0,
+    a: 0.05,
+};
