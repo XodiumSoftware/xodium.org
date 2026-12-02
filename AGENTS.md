@@ -149,7 +149,6 @@ Trunk.toml                     # Trunk config, incl. COOP/COEP headers
 .cargo/config.toml             # Default build target
 
 assets/                        # Non-code media
-├── logo.svg
 ├── fonts/                     # Embedded with include_bytes!
 └── static/                    # Copied to dist by index.html
     ├── favicon.svg
