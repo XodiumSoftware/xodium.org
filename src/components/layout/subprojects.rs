@@ -8,6 +8,7 @@ use gpui::{
 
 use crate::components::ui::effects::hover_color::{HoverRegion, HoverTint, hover_color};
 use crate::components::ui::effects::hover_group_color::{icon_tint, sized_icon};
+use crate::components::ui::effects::spotlight::spotlight;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 
 use crate::theme;
@@ -99,6 +100,8 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
             hover
                 .region
                 .bg(hover.background)
+                .overflow_hidden()
+                .child(spotlight(hover.pointer, hover.hovered))
                 .child(
                     div()
                         .flex()

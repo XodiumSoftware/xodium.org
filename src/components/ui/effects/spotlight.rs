@@ -25,20 +25,20 @@ const PEAK_ALPHA: f32 = 0.14;
 
 /// The glow layer, stacked under a region's content.
 ///
-/// `pointer` is in window coordinates; the layer subtracts its own origin so the
-/// glow lands under the cursor. Nothing is painted when the region is not hovered.
+/// `pointer` is relative to the region the browser reported, which is the same space
+/// the layer paints in. Nothing is painted when the region is not hovered.
 pub(crate) fn spotlight(pointer: Option<Point<Pixels>>, hovered: bool) -> Div {
     div().absolute().top_0().left_0().size_full().child(
         canvas(
-            move |bounds, _, _| bounds,
-            move |bounds: Bounds<Pixels>, _, window: &mut Window, cx| {
+            |bounds, _, _| bounds,
+            move |_, _, window: &mut Window, cx| {
                 if !hovered || cx.reduce_motion() {
                     return;
                 }
                 let Some(pointer) = pointer else {
                     return;
                 };
-                paint_rings(bounds, pointer, window);
+                paint_rings(pointer, window);
             },
         )
         .size_full(),
@@ -46,11 +46,7 @@ pub(crate) fn spotlight(pointer: Option<Point<Pixels>>, hovered: bool) -> Div {
 }
 
 /// Paints the rings that make up the glow, outermost first.
-fn paint_rings(bounds: Bounds<Pixels>, pointer: Point<Pixels>, window: &mut Window) {
-    let center = pointer - bounds.origin;
-
-    // Each ring adds only the alpha its band needs, so the bands accumulate into a
-    // fade rather than each standing alone at full strength.
+fn paint_rings(center: Point<Pixels>, window: &mut Window) {
     let rings = f32::from(u16::try_from(RINGS).expect("ring count fits u16"));
     let step = RADIUS / rings;
     let ring_alpha = PEAK_ALPHA / rings;
