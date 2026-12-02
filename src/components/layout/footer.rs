@@ -1,7 +1,12 @@
 //! Site footer: the closing band of the sheet.
 
-use gpui::{Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, div, px};
+use gpui::{
+    App, Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, Window, div,
+    px,
+};
 
+use crate::components::ui::effects::hover_color::{HoverTint, hover_color};
+use crate::components::ui::effects::hover_group_color::{icon_tint, sized_icon};
 use crate::components::ui::icons::{buy_me_a_coffee::buy_me_a_coffee, github::github};
 
 use crate::theme;
@@ -68,7 +73,7 @@ const LABEL_SIZE: f32 = 10.4;
 ///
 /// It grows to fill whatever height the bands above leave, so the sheet's side rules
 /// always run to the bottom of the viewport on a short page.
-pub(crate) fn footer() -> Div {
+pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
     div()
         .flex()
         .flex_1()
@@ -82,36 +87,70 @@ pub(crate) fn footer() -> Div {
         .text_color(theme::TERTIARY)
         .child("XODIUM™")
         .children(FOOTER_LINKS.iter().map(|link| {
-            div()
+            let row = div()
+                .id(link.label)
                 .flex()
                 .items_center()
                 .gap(px(8.0))
+                .on_click(|_, _, cx| cx.open_url(link.href));
+
+            let hover = hover_color(
+                format!("footer-link-{}", link.label),
+                row,
+                Some(gpui::CursorStyle::PointingHand),
+                HoverTint::none(),
+                HoverTint::none(),
+                window,
+                cx,
+            );
+
+            let (color, _) = icon_tint(
+                format!("footer-link-tint-{}", link.label),
+                hover.hovered,
+                theme::TERTIARY.into(),
+                1.0,
+                theme::PRIMARY.into(),
+                window,
+                cx,
+            );
+
+            hover
+                .region
                 .child(div().opacity(0.5).child("·"))
-                .child(
-                    div()
-                        .id(link.label)
-                        .cursor_pointer()
-                        .underline()
-                        .hover(|style| style.text_color(theme::PRIMARY))
-                        .on_click(|_, _, cx| cx.open_url(link.href))
-                        .child(link.label),
-                )
+                .child(div().underline().text_color(color).child(link.label))
         }))
         .children(FOOTER_ICON_LINKS.iter().enumerate().map(|(index, link)| {
-            div()
+            let row = div()
+                .id(("footer-icon", index))
                 .flex()
                 .items_center()
                 .gap(px(8.0))
+                .on_click(|_, _, cx| cx.open_url(link.href));
+
+            let hover = hover_color(
+                format!("footer-icon-{index}"),
+                row,
+                Some(gpui::CursorStyle::PointingHand),
+                HoverTint::none(),
+                HoverTint::none(),
+                window,
+                cx,
+            );
+
+            let icon = sized_icon((link.icon)(link.width, theme::TERTIARY), link.width);
+            let (color, opacity) = icon_tint(
+                format!("footer-icon-tint-{index}"),
+                hover.hovered,
+                theme::TERTIARY.into(),
+                1.0,
+                theme::PRIMARY.into(),
+                window,
+                cx,
+            );
+
+            hover
+                .region
                 .child(div().opacity(0.5).child("·"))
-                .child(
-                    div()
-                        .id(("footer-icon", index))
-                        .cursor_pointer()
-                        .on_click(|_, _, cx| cx.open_url(link.href))
-                        .child(
-                            (link.icon)(link.width, theme::TERTIARY)
-                                .hover(|style| style.text_color(theme::PRIMARY)),
-                        ),
-                )
+                .child(icon.text_color(color).opacity(opacity))
         }))
 }

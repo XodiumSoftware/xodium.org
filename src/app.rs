@@ -106,7 +106,7 @@ impl Render for App {
                     .child(header(window, cx))
                     .child(banded(hero(window, cx)))
                     .child(banded(subprojects(window, cx)))
-                    .child(banded(footer()))
+                    .child(banded(footer(window, cx)))
                     .with_animation(
                         "page-scroll",
                         Animation::new(SCROLL_DURATION).with_easing(ease_out_quint()),
