@@ -6232,7 +6232,6 @@ dependencies = [
  "gpui-pre",
  "gpui-pre-platform",
  "gpui-pre-web",
- "web-time",
 ]
 
 [[package]]
