@@ -1,17 +1,14 @@
 //! Hero band: the focal region of the sheet.
 
-use std::time::Duration;
-
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Div, InteractiveElement, ParentElement, Stateful, StatefulInteractiveElement, Styled,
-    Window, canvas, div, px,
-};
-use gpui_base::motion::{
-    Easing, Keyframe, Keyframes, Stagger, StaggerOrigin, Timing, Transition, animate_keyframes,
-    transition,
+    App, Div, InteractiveElement, IntoElement, ParentElement, Stateful, StatefulInteractiveElement,
+    Styled, Window, canvas, div, px,
 };
 
+use crate::components::ui::effects::hover_color::hover_color;
+use crate::components::ui::effects::hover_group_color::hover_group;
+use crate::components::ui::effects::tile_enter::enter;
 use crate::components::ui::hatch;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 use crate::components::ui::icons::arrow_right::arrow_right;
@@ -28,18 +25,6 @@ use crate::theme;
 
 /// Size of a tile's glyph.
 const TILE_ICON_SIZE: f32 = 14.0;
-
-/// How long a tile takes to take its place.
-const TILE_ENTER_DURATION: Duration = Duration::from_millis(400);
-
-/// Pause before the first tile moves.
-const TILE_ENTER_HOLD: Duration = Duration::from_millis(700);
-
-/// Gap between neighbouring tiles' entrances.
-const TILE_ENTER_STAGGER: Duration = Duration::from_millis(90);
-
-/// Distance a tile rises as it enters.
-const TILE_ENTER_LIFT: f32 = 8.0;
 
 /// Corner radius of the rounded pair on a feature tile.
 const TILE_RADIUS: f32 = 16.0;
@@ -229,51 +214,38 @@ fn half(
     hatch: Hatch,
 ) -> Stateful<Div> {
     let links = visit_href.is_some();
+    let pointer = links.then_some(gpui::CursorStyle::PointingHand);
 
-    let hover: gpui::Entity<bool> = window.use_keyed_state(
-        gpui::ElementId::NamedChild(
-            gpui::ElementId::Name("hero-half-hover".into()).into(),
-            header.title.into(),
-        ),
-        cx,
-        |_, _| false,
-    );
-    let target: gpui::Hsla = gpui::transparent_black();
-    let hovered = *hover.read(cx);
-
-    let border: gpui::Hsla = transition(
-        ("hero-half-border", header.title),
-        if hovered {
-            theme::PRIMARY.into()
-        } else {
-            target
-        },
-        Transition::new(Duration::from_millis(180)).easing(Easing::EaseOut),
-        window,
-        cx,
-    );
-
-    div()
+    let region = div()
         .id(header.title)
         .group(header.title)
         .relative()
-        .border(px(1.0))
-        .border_color(border)
         .flex_1()
         .flex()
         .flex_col()
         .gap(px(16.0))
         .p(px(24.0))
-        .when(visit_href.is_some(), Styled::cursor_pointer)
-        .on_hover(move |hovered, _, cx| {
-            hover.update(cx, |flag, cx| {
-                *flag = *hovered;
-                cx.notify();
-            });
-        })
         .when_some(visit_href, |this, href| {
             this.on_click(|_, _, cx| cx.open_url(href))
-        })
+        });
+
+    let (border, region) = if links {
+        hover_color(
+            format!("hero-half-{}", header.title),
+            region,
+            pointer,
+            gpui::transparent_black(),
+            theme::PRIMARY.into(),
+            window,
+            cx,
+        )
+    } else {
+        (gpui::transparent_black(), region)
+    };
+
+    region
+        .border(px(1.0))
+        .border_color(border)
         .child(hatch_layer(hatch))
         .child(header_row(header, links))
         .child(
@@ -299,11 +271,11 @@ fn header_row(header: &HalfHeader, links: bool) -> Div {
         .items_center()
         .gap(px(12.0))
         .children(header.mark.map(|mark| {
-            let icon = mark(MARK_SIZE, theme::SECONDARY).flex_shrink_0();
+            let icon = mark(MARK_SIZE, theme::SECONDARY);
             if links {
-                icon.group_hover(header.title, |style| style.text_color(theme::PRIMARY))
+                hover_group(header.title, icon, MARK_SIZE, theme::SECONDARY, 1.0).into_any_element()
             } else {
-                icon
+                icon.flex_shrink_0().into_any_element()
             }
         }))
         .child(
@@ -322,15 +294,18 @@ fn header_row(header: &HalfHeader, links: bool) -> Div {
                                 .child(header.title),
                         )
                         .child({
-                            let arrow = arrow_ne_right(TITLE_ARROW_SIZE, theme::SECONDARY)
-                                .flex_shrink_0()
-                                .opacity(0.7);
+                            let arrow = arrow_ne_right(TITLE_ARROW_SIZE, theme::SECONDARY);
                             if links {
-                                arrow.group_hover(header.title, |style| {
-                                    style.opacity(1.0).text_color(theme::PRIMARY)
-                                })
+                                hover_group(
+                                    header.title,
+                                    arrow,
+                                    TITLE_ARROW_SIZE,
+                                    theme::SECONDARY,
+                                    0.7,
+                                )
+                                .into_any_element()
                             } else {
-                                arrow
+                                arrow.flex_shrink_0().opacity(0.7).into_any_element()
                             }
                         }),
                 )
@@ -352,26 +327,7 @@ fn tile_cell(
     window: &mut Window,
     cx: &mut App,
 ) -> Div {
-    let frames = Keyframes::try_new([Keyframe::new(0.0, 0.0), Keyframe::new(1.0, 1.0)])
-        .expect("static keyframes are valid");
-    let value = animate_keyframes(
-        (kind, format!("tile-{index}")),
-        &frames,
-        Timing::new(TILE_ENTER_DURATION)
-            .delay(
-                (TILE_ENTER_HOLD
-                    + Stagger::new(TILE_ENTER_STAGGER, StaggerOrigin::First).delay(index, count))
-                .into(),
-            )
-            .ease(Easing::EaseOut),
-        window,
-        cx,
-    )
-    .value;
-
-    cell.relative()
-        .top(px(TILE_ENTER_LIFT * (1.0 - value)))
-        .opacity(value)
+    enter(kind, index, count, cell, window, cx)
 }
 
 /// The tile area of one half.

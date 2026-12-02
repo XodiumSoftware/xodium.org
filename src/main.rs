@@ -37,6 +37,18 @@ mod components {
         /// Hatch fills painted behind a hero half.
         pub(crate) mod hatch;
 
+        /// Motion effects shared by the bands.
+        pub(crate) mod effects {
+            /// Duration and curve tokens the effects share.
+            pub(crate) mod easing;
+            /// Eased hover tint on a region.
+            pub(crate) mod hover_color;
+            /// Snapping hover tint driven by an enclosing group.
+            pub(crate) mod hover_group_color;
+            /// Staggered entrance for a group of tiles.
+            pub(crate) mod tile_enter;
+        }
+
         /// Inline SVG icons.
         pub(crate) mod icons {
             /// Upward-right arrow.
