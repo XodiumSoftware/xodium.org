@@ -19,8 +19,7 @@ const RAW: &str = r###"
     <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
-                fill="#e8e8e8"
-                aria-hidden="true"
+                fill="currentColor"
             >
                 <path
                     fill-rule="evenodd"
