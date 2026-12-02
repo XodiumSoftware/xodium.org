@@ -237,12 +237,21 @@ There is no `target="_blank"` or `rel="noopener noreferrer"`.
       WebGPU. Without them the app fails to start; opening `dist/index.html`
       over `file://` will not work.
 2. **Cargo release profile**: `opt-level = "s"`, `lto = true`,
-   `codegen-units = 1`, `strip = true`.
+   `codegen-units = 1`.
     - `opt-level` is `"s"`, not `"z"`: GPUI does per-frame layout and text shaping,
       so size-at-all-costs is not the right trade here.
+    - `strip = true` is deliberately **not** set. It removes the `target_features`
+      section, which makes `wasm-bindgen` and `wasm-opt` blind to the enabled Wasm
+      features. Size reduction comes from `wasm-opt` instead (see `index.html`).
     - `panic = "abort"` is deliberately **not** set. It would kill the whole WASM
       instance on a panic with no console trace, which is unhelpful while the
       framework is at `0.1.0`.
+    - `index.html` sets `data-wasm-opt="z"` so Trunk runs Binaryen `wasm-opt -Oz`
+      over the `wasm-bindgen` output. Trunk fetches Binaryen itself; no local
+      install is needed.
+    - Serve with `trunk serve --release`. A bare `trunk serve` builds a debug binary
+      that is roughly an order of magnitude larger and makes the page appear to hang
+      on load.
 
 ### Header Band
 
