@@ -2,15 +2,16 @@
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Div, InteractiveElement, IntoElement, ParentElement, Stateful, StatefulInteractiveElement,
-    Styled, Window, canvas, div, px,
+    App, Div, InteractiveElement, IntoElement, ParentElement, Stateful, Styled, Window, canvas,
+    div, px,
 };
 
 use crate::components::ui::effects::hover_color::{HoverRegion, HoverTint, hover_color};
-use crate::components::ui::effects::hover_group_color::{icon_tint, sized_icon};
 use crate::components::ui::effects::spotlight::spotlight;
 use crate::components::ui::effects::tile_enter::enter;
+use crate::components::ui::effects::tint_transition::icon_tint;
 use crate::components::ui::hatch;
+use crate::components::ui::icon::sized_icon;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 use crate::components::ui::icons::arrow_right::arrow_right;
 use crate::components::ui::icons::branch::branch;
@@ -21,6 +22,7 @@ use crate::components::ui::icons::history::history;
 use crate::components::ui::icons::hub::hub;
 use crate::components::ui::icons::inspect::inspect;
 use crate::components::ui::icons::speed::speed;
+use crate::components::ui::navigation::{link_cursor, navigate};
 
 use crate::theme;
 
@@ -215,7 +217,7 @@ fn half(
     hatch: Hatch,
 ) -> Stateful<Div> {
     let links = visit_href.is_some();
-    let pointer = links.then_some(gpui::CursorStyle::PointingHand);
+    let pointer = link_cursor(links);
 
     let region = div()
         .id(header.title)
@@ -224,10 +226,11 @@ fn half(
         .flex()
         .flex_col()
         .gap(px(16.0))
-        .p(px(24.0))
-        .when_some(visit_href, |this, href| {
-            this.on_click(|_, _, cx| cx.open_url(href))
-        });
+        .p(px(24.0));
+    let region = match visit_href {
+        Some(href) => navigate(region, href),
+        None => region,
+    };
 
     let hover = if links {
         hover_color(

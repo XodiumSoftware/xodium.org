@@ -36,6 +36,10 @@ mod components {
         pub(crate) mod ascii_art;
         /// Hatch fills painted behind a hero half.
         pub(crate) mod hatch;
+        /// Fixed square sizing for an icon.
+        pub(crate) mod icon;
+        /// Clickable regions that open a URL.
+        pub(crate) mod navigation;
 
         /// Motion effects shared by the bands.
         pub(crate) mod effects {
@@ -43,12 +47,12 @@ mod components {
             pub(crate) mod easing;
             /// Eased hover tint on a region.
             pub(crate) mod hover_color;
-            /// Snapping hover tint driven by an enclosing group.
-            pub(crate) mod hover_group_color;
             /// Cursor-following glow inside a hovered region.
             pub(crate) mod spotlight;
             /// Staggered entrance for a group of tiles.
             pub(crate) mod tile_enter;
+            /// Eased tint an icon takes from its region's hover state.
+            pub(crate) mod tint_transition;
         }
 
         /// Inline SVG icons.

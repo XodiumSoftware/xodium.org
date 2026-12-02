@@ -1,14 +1,14 @@
-//! Eased tint an icon takes while its enclosing region is hovered.
+//! Eased tint an icon takes from its region's hover state.
 
-use gpui::{ElementId, Hsla, Styled, Window, px};
+use gpui::{ElementId, Hsla, Window};
 use gpui_base::motion::{Transition, transition};
 
 use crate::components::ui::effects::easing;
 
-/// Samples an icon's colour and opacity as `region`'s hover target eases.
+/// Samples an icon's colour and opacity as `hovered` eases.
 ///
 /// `Svg` inherits neither property from its parent, so the caller paints both on
-/// `icon` itself. `hovered` is the region's shared hover flag.
+/// the icon itself.
 pub(crate) fn icon_tint(
     id: impl Into<ElementId>,
     hovered: bool,
@@ -46,12 +46,4 @@ pub(crate) fn icon_tint(
     );
 
     (color, opacity)
-}
-
-/// Sizes `icon` for the header row without touching its colour or opacity.
-///
-/// Pins both axes: `Svg` paints at its laid-out size, and a zero in either axis
-/// makes the renderer drop the icon.
-pub(crate) fn sized_icon<S: Styled>(icon: S, width: f32) -> S {
-    icon.w(px(width)).h(px(width)).flex_shrink_0()
 }

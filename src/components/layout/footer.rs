@@ -1,13 +1,12 @@
 //! Site footer: the closing band of the sheet.
 
-use gpui::{
-    App, Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, Window, div,
-    px,
-};
+use gpui::{App, Div, InteractiveElement, ParentElement, Styled, Window, div, px};
 
 use crate::components::ui::effects::hover_color::{HoverTint, hover_color};
-use crate::components::ui::effects::hover_group_color::{icon_tint, sized_icon};
+use crate::components::ui::effects::tint_transition::icon_tint;
+use crate::components::ui::icon::sized_icon;
 use crate::components::ui::icons::{buy_me_a_coffee::buy_me_a_coffee, github::github};
+use crate::components::ui::navigation::{link_cursor, navigate};
 
 use crate::theme;
 
@@ -87,17 +86,15 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
         .text_color(theme::TERTIARY)
         .child("XODIUM™")
         .children(FOOTER_LINKS.iter().map(|link| {
-            let row = div()
-                .id(link.label)
-                .flex()
-                .items_center()
-                .gap(px(8.0))
-                .on_click(|_, _, cx| cx.open_url(link.href));
+            let row = navigate(
+                div().id(link.label).flex().items_center().gap(px(8.0)),
+                link.href,
+            );
 
             let hover = hover_color(
                 format!("footer-link-{}", link.label),
                 row,
-                Some(gpui::CursorStyle::PointingHand),
+                link_cursor(true),
                 HoverTint::none(),
                 HoverTint::none(),
                 window,
@@ -120,17 +117,19 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                 .child(div().underline().text_color(color).child(link.label))
         }))
         .children(FOOTER_ICON_LINKS.iter().enumerate().map(|(index, link)| {
-            let row = div()
-                .id(("footer-icon", index))
-                .flex()
-                .items_center()
-                .gap(px(8.0))
-                .on_click(|_, _, cx| cx.open_url(link.href));
+            let row = navigate(
+                div()
+                    .id(("footer-icon", index))
+                    .flex()
+                    .items_center()
+                    .gap(px(8.0)),
+                link.href,
+            );
 
             let hover = hover_color(
                 format!("footer-icon-{index}"),
                 row,
-                Some(gpui::CursorStyle::PointingHand),
+                link_cursor(true),
                 HoverTint::none(),
                 HoverTint::none(),
                 window,
