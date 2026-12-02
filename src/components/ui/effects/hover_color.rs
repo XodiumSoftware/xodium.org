@@ -14,11 +14,21 @@ struct Hovered {
     flag: bool,
 }
 
+/// What a hovered region reports back to its builder.
+pub(crate) struct HoverRegion {
+    /// Colour the region's tint is easing toward this frame.
+    pub(crate) color: Hsla,
+    /// Whether the pointer is currently over the region.
+    pub(crate) hovered: bool,
+    /// The region, with its cursor and hover handler attached.
+    pub(crate) region: Stateful<Div>,
+}
+
 /// Wires hover state onto `region` and samples the colour it eases toward.
 ///
 /// The returned colour is the target sampled for this frame; the caller decides
-/// which side or sides of `region` to paint it on. Returned alongside is `region`
-/// with its cursor and hover handler attached.
+/// which side or sides of `region` to paint it on, and may pass `hovered` on so
+/// nested content shares the same flag.
 pub(crate) fn hover_color(
     id: impl Into<ElementId>,
     region: Stateful<Div>,
@@ -27,7 +37,7 @@ pub(crate) fn hover_color(
     tint: Hsla,
     window: &mut Window,
     cx: &mut App,
-) -> (Hsla, Stateful<Div>) {
+) -> HoverRegion {
     let id = id.into();
 
     let hovered = window.use_keyed_state(
@@ -47,12 +57,16 @@ pub(crate) fn hover_color(
 
     let region = region
         .when_some(pointer, Styled::cursor)
-        .on_hover(move |is_hovered, _, cx| {
+        .on_hover(move |state, _, cx| {
             hovered.update(cx, |hovered, cx| {
-                hovered.flag = *is_hovered;
+                hovered.flag = *state;
                 cx.notify();
             });
         });
 
-    (color, region)
+    HoverRegion {
+        color,
+        hovered: is_hovered,
+        region,
+    }
 }

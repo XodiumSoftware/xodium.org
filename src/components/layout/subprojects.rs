@@ -1,8 +1,13 @@
 //! Subprojects band below the hero.
 
 use gpui::prelude::FluentBuilder;
-use gpui::{Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, div, px};
+use gpui::{
+    App, Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, Window, div,
+    px,
+};
 
+use crate::components::ui::effects::hover_color::{HoverRegion, hover_color};
+use crate::components::ui::effects::hover_group_color::{icon_tint, sized_icon};
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 
 use crate::theme;
@@ -47,14 +52,13 @@ const ARROW_SIZE: f32 = 11.0;
 const ARROW_OPACITY: f32 = 0.7;
 
 /// Equal-width subproject cards, below the hero.
-pub(crate) fn subprojects() -> Div {
+pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
     div()
         .min_h(px(BAND_MIN_HEIGHT))
         .flex()
         .children(SUBPROJECT_ITEMS.iter().enumerate().map(|(index, item)| {
-            div()
+            let card = div()
                 .id(("subproject", index))
-                .group("subproject")
                 .when(index > 0, |this| {
                     this.border_l(px(1.0)).border_color(theme::RULE)
                 })
@@ -66,8 +70,34 @@ pub(crate) fn subprojects() -> Div {
                 .gap(px(8.0))
                 .px(px(24.0))
                 .py(px(16.0))
-                .cursor_pointer()
-                .on_click(|_, _, cx| cx.open_url(item.href))
+                .on_click(|_, _, cx| cx.open_url(item.href));
+
+            let hover: HoverRegion = hover_color(
+                format!("subproject-{index}"),
+                card,
+                Some(gpui::CursorStyle::PointingHand),
+                gpui::transparent_black(),
+                gpui::transparent_black(),
+                window,
+                cx,
+            );
+
+            let arrow = sized_icon(
+                arrow_ne_right(("subproject-arrow", index), ARROW_SIZE, theme::SECONDARY),
+                ARROW_SIZE,
+            );
+            let (color, opacity) = icon_tint(
+                format!("subproject-arrow-{index}"),
+                hover.hovered,
+                theme::SECONDARY.into(),
+                ARROW_OPACITY,
+                theme::PRIMARY.into(),
+                window,
+                cx,
+            );
+
+            hover
+                .region
                 .child(
                     div()
                         .flex()
@@ -79,14 +109,7 @@ pub(crate) fn subprojects() -> Div {
                                 .font_weight(gpui::FontWeight::SEMIBOLD)
                                 .child(item.title),
                         )
-                        .child(
-                            arrow_ne_right(ARROW_SIZE, theme::SECONDARY)
-                                .flex_shrink_0()
-                                .opacity(ARROW_OPACITY)
-                                .group_hover("subproject", |style| {
-                                    style.opacity(1.0).text_color(theme::PRIMARY)
-                                }),
-                        ),
+                        .child(arrow.text_color(color).opacity(opacity)),
                 )
                 .child(
                     div()

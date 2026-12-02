@@ -6,8 +6,8 @@ use gpui::{
     Styled, Window, canvas, div, px,
 };
 
-use crate::components::ui::effects::hover_color::hover_color;
-use crate::components::ui::effects::hover_group_color::hover_group;
+use crate::components::ui::effects::hover_color::{HoverRegion, hover_color};
+use crate::components::ui::effects::hover_group_color::{icon_tint, sized_icon};
 use crate::components::ui::effects::tile_enter::enter;
 use crate::components::ui::hatch;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
@@ -218,7 +218,6 @@ fn half(
 
     let region = div()
         .id(header.title)
-        .group(header.title)
         .relative()
         .flex_1()
         .flex()
@@ -229,7 +228,7 @@ fn half(
             this.on_click(|_, _, cx| cx.open_url(href))
         });
 
-    let (border, region) = if links {
+    let hover = if links {
         hover_color(
             format!("hero-half-{}", header.title),
             region,
@@ -240,14 +239,19 @@ fn half(
             cx,
         )
     } else {
-        (gpui::transparent_black(), region)
+        HoverRegion {
+            color: gpui::transparent_black(),
+            hovered: false,
+            region,
+        }
     };
 
-    region
+    hover
+        .region
         .border(px(1.0))
-        .border_color(border)
+        .border_color(hover.color)
         .child(hatch_layer(hatch))
-        .child(header_row(header, links))
+        .child(header_row(header, links, hover.hovered, window, cx))
         .child(
             div()
                 .flex()
@@ -265,17 +269,32 @@ fn half(
 }
 
 /// The tile area of one half.
-fn header_row(header: &HalfHeader, links: bool) -> Div {
+fn header_row(
+    header: &HalfHeader,
+    links: bool,
+    hovered: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> Div {
     div()
         .flex()
         .items_center()
         .gap(px(12.0))
         .children(header.mark.map(|mark| {
-            let icon = mark(MARK_SIZE, theme::SECONDARY);
+            let icon = sized_icon(mark(MARK_SIZE, theme::SECONDARY), MARK_SIZE);
             if links {
-                hover_group(header.title, icon, MARK_SIZE, theme::SECONDARY, 1.0).into_any_element()
+                let (color, opacity) = icon_tint(
+                    format!("hero-mark-{}", header.title),
+                    hovered,
+                    theme::SECONDARY.into(),
+                    1.0,
+                    theme::PRIMARY.into(),
+                    window,
+                    cx,
+                );
+                icon.text_color(color).opacity(opacity).into_any_element()
             } else {
-                icon.flex_shrink_0().into_any_element()
+                icon.into_any_element()
             }
         }))
         .child(
@@ -294,18 +313,27 @@ fn header_row(header: &HalfHeader, links: bool) -> Div {
                                 .child(header.title),
                         )
                         .child({
-                            let arrow = arrow_ne_right(TITLE_ARROW_SIZE, theme::SECONDARY);
-                            if links {
-                                hover_group(
-                                    header.title,
-                                    arrow,
+                            let arrow = sized_icon(
+                                arrow_ne_right(
+                                    format!("hero-arrow-{}", header.title),
                                     TITLE_ARROW_SIZE,
                                     theme::SECONDARY,
+                                ),
+                                TITLE_ARROW_SIZE,
+                            );
+                            if links {
+                                let (color, opacity) = icon_tint(
+                                    format!("hero-arrow-{}", header.title),
+                                    hovered,
+                                    theme::SECONDARY.into(),
                                     0.7,
-                                )
-                                .into_any_element()
+                                    theme::PRIMARY.into(),
+                                    window,
+                                    cx,
+                                );
+                                arrow.text_color(color).opacity(opacity).into_any_element()
                             } else {
-                                arrow.flex_shrink_0().opacity(0.7).into_any_element()
+                                arrow.opacity(0.7).into_any_element()
                             }
                         }),
                 )

@@ -1,23 +1,24 @@
 //! Upward-right arrow, for the subproject cards.
 
-use gpui::{Hsla, InteractiveElement, Stateful, Styled, Svg, px, svg};
+use gpui::{ElementId, Hsla, InteractiveElement, Stateful, Styled, Svg, px, svg};
 
 /// Upward-right arrow, for the subproject cards.
 ///
 /// `Svg` paints from its own style rather than the inherited text style, so the
-/// colour is a parameter instead of something an ancestor can supply. The id is set
-/// here because hover and group-hover need element state, which only exists for an
-/// element with an id.
-pub(crate) fn arrow_ne_right(size: f32, color: impl Into<Hsla>) -> Stateful<Svg> {
+/// colour is a parameter instead of something an ancestor can supply. The id is a
+/// parameter too: hover needs element state, and a fixed id would be shared by every
+/// instance on the page.
+pub(crate) fn arrow_ne_right(
+    id: impl Into<ElementId>,
+    size: f32,
+    color: impl Into<Hsla>,
+) -> Stateful<Svg> {
     svg()
         .data(RAW.as_bytes())
         .size(px(size))
         .text_color(color)
-        .id(ID)
+        .id(id)
 }
-
-/// Element id the arrow is registered under.
-pub(crate) const ID: &str = "arrow-ne-right";
 
 #[allow(clippy::needless_raw_string_hashes)]
 const RAW: &str = r###"

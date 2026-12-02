@@ -1,21 +1,49 @@
-//! Hover tint an icon takes while its enclosing group is entered.
+//! Eased tint an icon takes while its enclosing region is hovered.
 
-use gpui::{CursorStyle, InteractiveElement, Rgba, Stateful, Styled, Svg, px};
+use gpui::{ElementId, Hsla, Stateful, Styled, Svg, Window, px};
+use gpui_base::motion::{Transition, transition};
 
-use crate::theme;
+use crate::components::ui::effects::easing;
 
-/// Tints `icon` while the group named `group` is hovered.
-pub(crate) fn hover_group(
-    group: &'static str,
-    icon: Stateful<Svg>,
-    width: f32,
-    rest: Rgba,
+/// Samples an icon's colour and opacity as `region`'s hover target eases.
+///
+/// `Svg` inherits neither property from its parent, so the caller paints both on
+/// `icon` itself. `hovered` is the region's shared hover flag.
+pub(crate) fn icon_tint(
+    id: impl Into<ElementId>,
+    hovered: bool,
+    rest: Hsla,
     rest_opacity: f32,
-) -> Stateful<Svg> {
-    icon.w(px(width))
-        .flex_shrink_0()
-        .text_color(rest)
-        .opacity(rest_opacity)
-        .cursor(CursorStyle::PointingHand)
-        .group_hover(group, |style| style.opacity(1.0).text_color(theme::PRIMARY))
+    tint: Hsla,
+    window: &mut Window,
+    cx: &mut gpui::App,
+) -> (Hsla, f32) {
+    let id = id.into();
+    let target = if hovered {
+        (tint, 1.0)
+    } else {
+        (rest, rest_opacity)
+    };
+
+    let color: Hsla = transition(
+        ElementId::NamedChild(id.clone().into(), "color".into()),
+        target.0,
+        Transition::new(easing::ease_out_duration()).easing(easing::ease_out()),
+        window,
+        cx,
+    );
+    let opacity: f32 = transition(
+        ElementId::NamedChild(id.into(), "opacity".into()),
+        target.1,
+        Transition::new(easing::ease_out_duration()).easing(easing::ease_out()),
+        window,
+        cx,
+    );
+
+    (color, opacity)
+}
+
+/// Sizes `icon` for the header row without touching its colour or opacity.
+pub(crate) fn sized_icon(icon: Stateful<Svg>, width: f32) -> Stateful<Svg> {
+    icon.w(px(width)).flex_shrink_0()
 }

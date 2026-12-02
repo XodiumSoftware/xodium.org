@@ -105,7 +105,7 @@ impl Render for App {
                     .border_color(theme::RULE)
                     .child(header(window, cx))
                     .child(banded(hero(window, cx)))
-                    .child(banded(subprojects()))
+                    .child(banded(subprojects(window, cx)))
                     .child(banded(footer()))
                     .with_animation(
                         "page-scroll",
