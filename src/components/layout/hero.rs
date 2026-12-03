@@ -2,8 +2,8 @@
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Div, InteractiveElement, IntoElement, ParentElement, Stateful, Styled, Window, canvas,
-    div, px,
+    App, CursorStyle, Div, InteractiveElement, IntoElement, ParentElement, Stateful,
+    StatefulInteractiveElement, Styled, Window, canvas, div, px,
 };
 
 use crate::components::ui::effects::hover_color::{HoverTint, hover_color};
@@ -11,7 +11,6 @@ use crate::components::ui::effects::spotlight::spotlight;
 use crate::components::ui::effects::tile_enter::enter;
 use crate::components::ui::effects::tint_transition::icon_tint;
 use crate::components::ui::hatch;
-use crate::components::ui::icon::sized_icon;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 use crate::components::ui::icons::arrow_right::arrow_right;
 use crate::components::ui::icons::branch::branch;
@@ -22,7 +21,6 @@ use crate::components::ui::icons::history::history;
 use crate::components::ui::icons::hub::hub;
 use crate::components::ui::icons::inspect::inspect;
 use crate::components::ui::icons::speed::speed;
-use crate::components::ui::navigation::{link_cursor, navigate};
 
 use crate::theme;
 
@@ -217,7 +215,7 @@ fn half(
     hatch: Hatch,
 ) -> Stateful<Div> {
     let links = visit_href.is_some();
-    let pointer = link_cursor(links);
+    let pointer = links.then_some(CursorStyle::PointingHand);
 
     let region = div()
         .id(header.title)
@@ -228,7 +226,7 @@ fn half(
         .gap(px(16.0))
         .p(px(24.0));
     let region = match visit_href {
-        Some(href) => navigate(region, href),
+        Some(href) => region.on_click(move |_, _, cx| cx.open_url(href)),
         None => region,
     };
 
@@ -289,7 +287,10 @@ fn header_row(
         .items_center()
         .gap(px(12.0))
         .children(header.mark.map(|mark| {
-            let icon = sized_icon(mark(MARK_SIZE, theme::SECONDARY), MARK_SIZE);
+            let icon = mark(MARK_SIZE, theme::SECONDARY)
+                .w(px(MARK_SIZE))
+                .h(px(MARK_SIZE))
+                .flex_shrink_0();
             if links {
                 let (color, opacity) = icon_tint(
                     format!("hero-mark-{}", header.title),
@@ -321,14 +322,14 @@ fn header_row(
                                 .child(header.title),
                         )
                         .child({
-                            let arrow = sized_icon(
-                                arrow_ne_right(
-                                    format!("hero-arrow-{}", header.title),
-                                    TITLE_ARROW_SIZE,
-                                    theme::SECONDARY,
-                                ),
+                            let arrow = arrow_ne_right(
+                                format!("hero-arrow-{}", header.title),
                                 TITLE_ARROW_SIZE,
-                            );
+                                theme::SECONDARY,
+                            )
+                            .w(px(TITLE_ARROW_SIZE))
+                            .h(px(TITLE_ARROW_SIZE))
+                            .flex_shrink_0();
                             if links {
                                 let (color, opacity) = icon_tint(
                                     format!("hero-arrow-{}", header.title),
@@ -395,10 +396,12 @@ fn tile_grid(
                                     .gap(px(8.0))
                                     .text_size(px(12.0))
                                     .font_weight(gpui::FontWeight::SEMIBOLD)
-                                    .child(sized_icon(
-                                        (feature.icon)(TILE_ICON_SIZE),
-                                        TILE_ICON_SIZE,
-                                    ))
+                                    .child(
+                                        (feature.icon)(TILE_ICON_SIZE)
+                                            .w(px(TILE_ICON_SIZE))
+                                            .h(px(TILE_ICON_SIZE))
+                                            .flex_shrink_0(),
+                                    )
                                     .child(feature.title),
                             )
                             .child(
@@ -434,10 +437,12 @@ fn tile_grid(
                                     .gap(px(8.0))
                                     .text_size(px(12.0))
                                     .font_weight(gpui::FontWeight::SEMIBOLD)
-                                    .child(sized_icon(
-                                        ghost(TILE_ICON_SIZE, theme::SECONDARY),
-                                        TILE_ICON_SIZE,
-                                    ))
+                                    .child(
+                                        ghost(TILE_ICON_SIZE, theme::SECONDARY)
+                                            .w(px(TILE_ICON_SIZE))
+                                            .h(px(TILE_ICON_SIZE))
+                                            .flex_shrink_0(),
+                                    )
                                     .child(title),
                             )
                             .child(

@@ -1,14 +1,15 @@
 //! Subprojects band below the hero.
 
 use gpui::prelude::FluentBuilder;
-use gpui::{App, Div, InteractiveElement, ParentElement, Styled, Window, div, px};
+use gpui::{
+    App, CursorStyle, Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled,
+    Window, div, px,
+};
 
 use crate::components::ui::effects::hover_color::{HoverRegion, HoverTint, hover_color};
 use crate::components::ui::effects::spotlight::spotlight;
 use crate::components::ui::effects::tint_transition::icon_tint;
-use crate::components::ui::icon::sized_icon;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
-use crate::components::ui::navigation::{link_cursor, navigate};
 
 use crate::theme;
 
@@ -57,37 +58,35 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
         .min_h(px(BAND_MIN_HEIGHT))
         .flex()
         .children(SUBPROJECT_ITEMS.iter().enumerate().map(|(index, item)| {
-            let card = navigate(
-                div()
-                    .id(("subproject", index))
-                    .when(index > 0, |this| {
-                        this.border_l(px(1.0)).border_color(theme::RULE)
-                    })
-                    .flex_1()
-                    .min_w_0()
-                    .flex()
-                    .flex_col()
-                    .justify_center()
-                    .gap(px(8.0))
-                    .px(px(24.0))
-                    .py(px(16.0)),
-                item.href,
-            );
+            let card = div()
+                .id(("subproject", index))
+                .when(index > 0, |this| {
+                    this.border_l(px(1.0)).border_color(theme::RULE)
+                })
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .justify_center()
+                .gap(px(8.0))
+                .px(px(24.0))
+                .py(px(16.0))
+                .on_click(move |_, _, cx| cx.open_url(item.href));
 
             let hover: HoverRegion = hover_color(
                 format!("subproject-{index}"),
                 card,
-                link_cursor(true),
+                Some(CursorStyle::PointingHand),
                 HoverTint::none(),
                 HoverTint::new(gpui::transparent_black(), theme::HOVER_FILL),
                 window,
                 cx,
             );
 
-            let arrow = sized_icon(
-                arrow_ne_right(("subproject-arrow", index), ARROW_SIZE, theme::SECONDARY),
-                ARROW_SIZE,
-            );
+            let arrow = arrow_ne_right(("subproject-arrow", index), ARROW_SIZE, theme::SECONDARY)
+                .w(px(ARROW_SIZE))
+                .h(px(ARROW_SIZE))
+                .flex_shrink_0();
             let (color, opacity) = icon_tint(
                 format!("subproject-arrow-{index}"),
                 hover.hovered,
