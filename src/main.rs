@@ -115,21 +115,20 @@ fn main() {
                 ])
                 .expect("failed to load fonts");
 
-            open_window(cx);
+            cx.open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
+                        None,
+                        size(px(1200.0), px(800.0)),
+                        cx,
+                    ))),
+                    ..Default::default()
+                },
+                |_, cx| cx.new(|_| RootView::new()),
+            )
+            .expect("failed to open window");
+            cx.activate(true);
         });
 
     APPLICATION.with(|cell| *cell.borrow_mut() = Some(handle));
-}
-
-fn open_window(cx: &mut GpuiApp) {
-    let bounds = Bounds::centered(None, size(px(1200.0), px(800.0)), cx);
-    cx.open_window(
-        WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(bounds)),
-            ..Default::default()
-        },
-        |_, cx| cx.new(|_| RootView::new()),
-    )
-    .expect("failed to open window");
-    cx.activate(true);
 }
