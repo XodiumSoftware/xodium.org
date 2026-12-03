@@ -127,6 +127,7 @@ fn main() {
                 |_, cx| cx.new(|_| RootView::new()),
             )
             .expect("failed to open window");
+
             cx.activate(true);
         });
 
