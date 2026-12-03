@@ -3,9 +3,9 @@
 use std::time::Duration;
 
 use gpui::{App, Div, Pixels, Styled, Window, px};
-use gpui_base::motion::{Keyframe, Keyframes, Stagger, StaggerOrigin, Timing, animate_keyframes};
-
-use crate::components::ui::effects::easing;
+use gpui_base::motion::{
+    Easing, Keyframe, Keyframes, Stagger, StaggerOrigin, Timing, animate_keyframes,
+};
 
 /// How long one item takes to settle.
 const DURATION: Duration = Duration::from_millis(400);
@@ -35,7 +35,7 @@ pub(crate) fn enter(
         &frames,
         Timing::new(DURATION)
             .delay((HOLD + Stagger::new(STAGGER, StaggerOrigin::First).delay(index, count)).into())
-            .ease(easing::ease_out()),
+            .ease(Easing::EaseOut),
         window,
         cx,
     )

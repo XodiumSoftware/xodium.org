@@ -16,6 +16,9 @@ use crate::theme;
 /// Time a wheel scroll takes to settle on its new offset.
 const SCROLL_DURATION: Duration = Duration::from_millis(180);
 
+/// How long one leg of a hover tint runs for, entering or leaving.
+pub(crate) const EASE_DURATION: Duration = Duration::from_millis(90);
+
 /// Height assumed for one line of a keyboard-driven line scroll.
 const SCROLL_LINE_HEIGHT: f32 = 16.0;
 

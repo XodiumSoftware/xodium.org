@@ -39,8 +39,6 @@ mod components {
 
         /// Motion effects shared by the bands.
         pub(crate) mod effects {
-            /// Duration and curve tokens the effects share.
-            pub(crate) mod easing;
             /// Eased hover tint on a region.
             pub(crate) mod hover_color;
             /// Cursor-following glow inside a hovered region.

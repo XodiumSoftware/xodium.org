@@ -5,9 +5,9 @@ use gpui::{
     App, CursorStyle, Div, ElementId, Hsla, InteractiveElement, MouseMoveEvent, Pixels, Point,
     Stateful, StatefulInteractiveElement, Styled, Window,
 };
-use gpui_base::motion::{Transition, transition};
+use gpui_base::motion::{Easing, Transition, transition};
 
-use crate::components::ui::effects::easing;
+use crate::app::EASE_DURATION;
 
 /// A colour that changes when a region is hovered.
 #[derive(Clone, Copy)]
@@ -87,15 +87,15 @@ pub(crate) fn hover_color(
     let state = *hovered.read(cx);
     let is_hovered = state.flag;
     let curve = if is_hovered {
-        easing::ease_out()
+        Easing::EaseOut
     } else {
-        easing::ease_in()
+        Easing::EaseIn
     };
 
     let color: Hsla = transition(
         ElementId::NamedChild(id.clone().into(), "tint".into()),
         if is_hovered { border.tint } else { border.rest },
-        Transition::new(easing::ease_out_duration()).easing(curve.clone()),
+        Transition::new(EASE_DURATION).easing(curve.clone()),
         window,
         cx,
     );
@@ -106,7 +106,7 @@ pub(crate) fn hover_color(
         } else {
             background.rest
         },
-        Transition::new(easing::ease_out_duration()).easing(curve),
+        Transition::new(EASE_DURATION).easing(curve),
         window,
         cx,
     );
