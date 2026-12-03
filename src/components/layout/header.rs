@@ -42,7 +42,12 @@ pub(crate) fn header(window: &mut Window, cx: &mut App) -> Div {
         .gap(px(16.0))
         .py(px(8.0))
         .px(px(24.0))
-        .child(ascii_art(MARK_SIZE))
+        .child(
+            ascii_art()
+                .text_size(px(MARK_SIZE))
+                .line_height(px(MARK_SIZE * 1.15))
+                .text_color(theme::TERTIARY),
+        )
         .child(
             div()
                 .flex()
