@@ -8,7 +8,6 @@ use gpui::{
 
 use crate::components::ui::effects::hover_color::{HoverRegion, HoverTint, hover_color};
 use crate::components::ui::effects::spotlight::spotlight;
-use crate::components::ui::icon::HoverColor;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 
 use crate::theme;
@@ -87,16 +86,14 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
             let arrow = arrow_ne_right(id.clone())
                 .size(px(ARROW_SIZE))
                 .on_hover_color(
-                    HoverColor {
-                        id: id.into(),
-                        hovered: hover.hovered,
-                        rest_opacity: ARROW_OPACITY,
-                        rest: theme::SECONDARY.into(),
-                        tint: theme::PRIMARY.into(),
-                    },
+                    id,
+                    hover.hovered,
+                    theme::SECONDARY.into(),
+                    theme::PRIMARY.into(),
                     window,
                     cx,
                 )
+                .opacity(ARROW_OPACITY)
                 .flex_shrink_0();
 
             hover

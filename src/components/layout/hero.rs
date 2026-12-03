@@ -10,7 +10,7 @@ use crate::components::ui::effects::hover_color::{HoverTint, hover_color};
 use crate::components::ui::effects::spotlight::spotlight;
 use crate::components::ui::effects::tile_enter::enter;
 use crate::components::ui::hatch::Hatch;
-use crate::components::ui::icon::{HoverColor, Icon};
+use crate::components::ui::icon::Icon;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 use crate::components::ui::icons::arrow_right::arrow_right;
 use crate::components::ui::icons::branch::branch;
@@ -263,13 +263,10 @@ fn header_row(
             let base = mark().size(px(MARK_SIZE)).flex_shrink_0();
             if links {
                 base.on_hover_color(
-                    HoverColor {
-                        id: format!("hero-mark-{}", header.title).into(),
-                        hovered,
-                        rest_opacity: 1.0,
-                        rest: theme::SECONDARY.into(),
-                        tint: theme::PRIMARY.into(),
-                    },
+                    format!("hero-mark-{}", header.title),
+                    hovered,
+                    theme::SECONDARY.into(),
+                    theme::PRIMARY.into(),
                     window,
                     cx,
                 )
@@ -301,16 +298,14 @@ fn header_row(
                             if links {
                                 arrow
                                     .on_hover_color(
-                                        HoverColor {
-                                            id: id.into(),
-                                            hovered,
-                                            rest_opacity: 0.7,
-                                            rest: theme::SECONDARY.into(),
-                                            tint: theme::PRIMARY.into(),
-                                        },
+                                        id,
+                                        hovered,
+                                        theme::SECONDARY.into(),
+                                        theme::PRIMARY.into(),
                                         window,
                                         cx,
                                     )
+                                    .opacity(0.7)
                                     .into_any_element()
                             } else {
                                 arrow

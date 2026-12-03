@@ -5,21 +5,7 @@ use gpui::{
     Window, svg,
 };
 
-use crate::components::ui::effects::tint_transition::icon_tint;
-
-/// How an icon eases toward its hover colour.
-pub(crate) struct HoverColor {
-    /// Element id the eased values are keyed to.
-    pub(crate) id: ElementId,
-    /// Whether the region is currently hovered.
-    pub(crate) hovered: bool,
-    /// Opacity while at rest.
-    pub(crate) rest_opacity: f32,
-    /// Colour while at rest.
-    pub(crate) rest: Hsla,
-    /// Colour while hovered.
-    pub(crate) tint: Hsla,
-}
+use crate::utils::eased_hover_color;
 
 /// An icon that can ease to a colour while its region is hovered.
 ///
@@ -28,8 +14,8 @@ pub(crate) struct HoverColor {
 pub(crate) struct Icon {
     /// The underlying icon element.
     element: Stateful<gpui::Svg>,
-    /// Eased colour and opacity sampled from the hover state, when set.
-    hover: Option<(Hsla, f32)>,
+    /// Eased colour sampled from the hover state, when set.
+    hover: Option<Hsla>,
 }
 
 impl Icon {
@@ -41,24 +27,17 @@ impl Icon {
         }
     }
 
-    /// Eases the icon toward its hover colour as `hover` changes.
+    /// Eases the icon from `rest` toward `tint` as `hovered` changes.
     pub(crate) fn on_hover_color(
         mut self,
-        hover: HoverColor,
+        id: impl Into<ElementId>,
+        hovered: bool,
+        rest: Hsla,
+        tint: Hsla,
         window: &mut Window,
         cx: &mut App,
     ) -> Self {
-        let (color, opacity) = icon_tint(
-            hover.id,
-            hover.hovered,
-            hover.rest,
-            hover.rest_opacity,
-            hover.tint,
-            window,
-            cx,
-        );
-
-        self.hover = Some((color, opacity));
+        self.hover = Some(eased_hover_color(id, hovered, rest, tint, window, cx));
         self
     }
 }
@@ -74,7 +53,7 @@ impl IntoElement for Icon {
 
     fn into_element(self) -> Self::Element {
         match self.hover {
-            Some((color, opacity)) => self.element.text_color(color).opacity(opacity),
+            Some(color) => self.element.text_color(color),
             None => self.element,
         }
     }

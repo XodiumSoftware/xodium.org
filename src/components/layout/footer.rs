@@ -6,9 +6,9 @@ use gpui::{
 };
 
 use crate::components::ui::effects::hover_color::{HoverTint, hover_color};
-use crate::components::ui::effects::tint_transition::icon_tint;
-use crate::components::ui::icon::{HoverColor, Icon};
+use crate::components::ui::icon::Icon;
 use crate::components::ui::icons::{buy_me_a_coffee::buy_me_a_coffee, github::github};
+use crate::utils::eased_hover_color;
 
 use crate::theme;
 
@@ -105,11 +105,10 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                 cx,
             );
 
-            let (color, _) = icon_tint(
+            let color = eased_hover_color(
                 format!("footer-link-tint-{}", link.label),
                 hover.hovered,
                 theme::TERTIARY.into(),
-                1.0,
                 theme::PRIMARY.into(),
                 window,
                 cx,
@@ -141,13 +140,10 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
             let icon = (link.icon)()
                 .size(px(link.width))
                 .on_hover_color(
-                    HoverColor {
-                        id: format!("footer-icon-tint-{index}").into(),
-                        hovered: hover.hovered,
-                        rest_opacity: 1.0,
-                        rest: theme::TERTIARY.into(),
-                        tint: theme::PRIMARY.into(),
-                    },
+                    format!("footer-icon-tint-{index}"),
+                    hover.hovered,
+                    theme::TERTIARY.into(),
+                    theme::PRIMARY.into(),
                     window,
                     cx,
                 )

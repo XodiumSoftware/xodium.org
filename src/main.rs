@@ -13,6 +13,9 @@ use crate::app::App as RootView;
 /// Root view: the sheet bands.
 mod app;
 
+/// Small helpers shared across the UI.
+mod utils;
+
 /// Site-wide palette and shape tokens.
 mod theme;
 
@@ -47,8 +50,6 @@ mod components {
             pub(crate) mod spotlight;
             /// Staggered entrance for a group of tiles.
             pub(crate) mod tile_enter;
-            /// Eased tint an icon takes from its region's hover state.
-            pub(crate) mod tint_transition;
         }
 
         /// Inline SVG icons.
