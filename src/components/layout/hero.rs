@@ -6,8 +6,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, Window, div, px,
 };
 
-use crate::components::ui::effect::Effect;
-use crate::components::ui::effects::hover_color::{HoverTint, hover_color};
+use crate::components::ui::effect::{Effect, HoverTint};
 use crate::components::ui::hatch::Hatch;
 use crate::components::ui::icon::Icon;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
@@ -211,15 +210,14 @@ fn half(
         (HoverTint::none(), HoverTint::none())
     };
 
-    let hover = hover_color(
-        format!("hero-half-{}", header.title),
+    let hover = Effect::new(Effect::Hover {
+        id: format!("hero-half-{}", header.title).into(),
         region,
         pointer,
         border,
         background,
-        window,
-        cx,
-    );
+    })
+    .build_region(window, cx);
 
     hover
         .region

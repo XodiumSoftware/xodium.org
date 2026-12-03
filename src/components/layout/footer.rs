@@ -5,7 +5,7 @@ use gpui::{
     Window, div, px,
 };
 
-use crate::components::ui::effects::hover_color::{HoverTint, hover_color};
+use crate::components::ui::effect::{Effect, HoverTint};
 use crate::components::ui::icon::Icon;
 use crate::components::ui::icons::{buy_me_a_coffee::buy_me_a_coffee, github::github};
 use crate::utils::eased_hover_color;
@@ -95,15 +95,14 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                 .gap(px(8.0))
                 .on_click(move |_, _, cx| cx.open_url(link.href));
 
-            let hover = hover_color(
-                format!("footer-link-{}", link.label),
-                row,
-                Some(CursorStyle::PointingHand),
-                HoverTint::none(),
-                HoverTint::none(),
-                window,
-                cx,
-            );
+            let hover = Effect::new(Effect::Hover {
+                id: format!("footer-link-{}", link.label).into(),
+                region: row,
+                pointer: Some(CursorStyle::PointingHand),
+                border: HoverTint::none(),
+                background: HoverTint::none(),
+            })
+            .build_region(window, cx);
 
             let color = eased_hover_color(
                 format!("footer-link-tint-{}", link.label),
@@ -127,15 +126,14 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                 .gap(px(8.0))
                 .on_click(move |_, _, cx| cx.open_url(link.href));
 
-            let hover = hover_color(
-                format!("footer-icon-{index}"),
-                row,
-                Some(CursorStyle::PointingHand),
-                HoverTint::none(),
-                HoverTint::none(),
-                window,
-                cx,
-            );
+            let hover = Effect::new(Effect::Hover {
+                id: format!("footer-icon-{index}").into(),
+                region: row,
+                pointer: Some(CursorStyle::PointingHand),
+                border: HoverTint::none(),
+                background: HoverTint::none(),
+            })
+            .build_region(window, cx);
 
             let icon = (link.icon)()
                 .size(px(link.width))

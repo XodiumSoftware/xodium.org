@@ -44,12 +44,6 @@ mod components {
         /// Icons that tint on hover.
         pub(crate) mod icon;
 
-        /// Motion effects shared by the bands.
-        pub(crate) mod effects {
-            /// Eased hover tint on a region.
-            pub(crate) mod hover_color;
-        }
-
         /// Inline SVG icons.
         pub(crate) mod icons {
             /// Upward-right arrow.

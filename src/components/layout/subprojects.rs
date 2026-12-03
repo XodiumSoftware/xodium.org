@@ -6,8 +6,7 @@ use gpui::{
     Window, div, px,
 };
 
-use crate::components::ui::effect::Effect;
-use crate::components::ui::effects::hover_color::{HoverRegion, HoverTint, hover_color};
+use crate::components::ui::effect::{Effect, HoverRegion, HoverTint};
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 
 use crate::theme;
@@ -72,15 +71,14 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
                 .py(px(16.0))
                 .on_click(move |_, _, cx| cx.open_url(item.href));
 
-            let hover: HoverRegion = hover_color(
-                format!("subproject-{index}"),
-                card,
-                Some(CursorStyle::PointingHand),
-                HoverTint::none(),
-                HoverTint::new(gpui::transparent_black(), theme::HOVER_FILL),
-                window,
-                cx,
-            );
+            let hover: HoverRegion = Effect::new(Effect::Hover {
+                id: format!("subproject-{index}").into(),
+                region: card,
+                pointer: Some(CursorStyle::PointingHand),
+                border: HoverTint::none(),
+                background: HoverTint::new(gpui::transparent_black(), theme::HOVER_FILL),
+            })
+            .build_region(window, cx);
 
             let id = format!("subproject-arrow-{index}");
             let arrow = arrow_ne_right(id.clone())
