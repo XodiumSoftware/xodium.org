@@ -36,6 +36,8 @@ mod components {
         pub(crate) mod ascii_art;
         /// Hatch fills painted behind a hero half.
         pub(crate) mod hatch;
+        /// Icons that tint on hover.
+        pub(crate) mod icon;
 
         /// Motion effects shared by the bands.
         pub(crate) mod effects {

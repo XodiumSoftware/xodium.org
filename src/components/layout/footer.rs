@@ -7,6 +7,7 @@ use gpui::{
 
 use crate::components::ui::effects::hover_color::{HoverTint, hover_color};
 use crate::components::ui::effects::tint_transition::icon_tint;
+use crate::components::ui::icon::{HoverColor, Icon};
 use crate::components::ui::icons::{buy_me_a_coffee::buy_me_a_coffee, github::github};
 
 use crate::theme;
@@ -23,8 +24,8 @@ struct FooterLink {
 struct FooterIconLink {
     /// Destination URL.
     href: &'static str,
-    /// Renders the link's icon at a given width and colour.
-    icon: fn(f32, gpui::Rgba) -> gpui::Stateful<gpui::Svg>,
+    /// Renders the link's icon.
+    icon: fn() -> Icon,
     /// Width to render at, chosen so every icon has the same height.
     ///
     /// `Svg` renders at a width and keeps the payload's aspect ratio, so icons with
@@ -137,23 +138,24 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                 cx,
             );
 
-            let icon = (link.icon)(link.width, theme::TERTIARY)
-                .w(px(link.width))
-                .h(px(link.width))
+            let icon = (link.icon)()
+                .size(px(link.width))
+                .on_hover_color(
+                    HoverColor {
+                        id: format!("footer-icon-tint-{index}").into(),
+                        hovered: hover.hovered,
+                        rest_opacity: 1.0,
+                        rest: theme::TERTIARY.into(),
+                        tint: theme::PRIMARY.into(),
+                    },
+                    window,
+                    cx,
+                )
                 .flex_shrink_0();
-            let (color, opacity) = icon_tint(
-                format!("footer-icon-tint-{index}"),
-                hover.hovered,
-                theme::TERTIARY.into(),
-                1.0,
-                theme::PRIMARY.into(),
-                window,
-                cx,
-            );
 
             hover
                 .region
                 .child(div().opacity(0.5).child("·"))
-                .child(icon.text_color(color).opacity(opacity))
+                .child(icon)
         }))
 }

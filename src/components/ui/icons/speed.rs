@@ -1,19 +1,12 @@
 //! Bolt glyph.
 
-use gpui::{Styled, Svg, px, svg};
-
-use crate::theme;
+use crate::components::ui::icon::Icon;
 
 /// Bolt glyph.
-pub(crate) fn speed(size: f32) -> Svg {
-    svg()
-        .data(RAW.as_bytes())
-        .size(px(size))
-        .text_color(theme::SECONDARY)
-}
-
-#[allow(clippy::needless_raw_string_hashes)]
-const RAW: &str = r###"
+pub(crate) fn speed() -> Icon {
+    Icon::new(
+        "speed",
+        r#"
     <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -25,4 +18,6 @@ const RAW: &str = r###"
             >
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
             </svg>
-"###;
+"#,
+    )
+}

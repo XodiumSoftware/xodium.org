@@ -1,21 +1,12 @@
 //! Cadiotheka mark.
 
-use gpui::{Hsla, InteractiveElement, Stateful, Styled, Svg, px, svg};
+use crate::components::ui::icon::Icon;
 
 /// Cadiotheka mark.
-pub(crate) fn cadiotheka(size: f32, color: impl Into<Hsla>) -> Stateful<Svg> {
-    svg()
-        .data(RAW.as_bytes())
-        .size(px(size))
-        .text_color(color)
-        .id(ID)
-}
-
-/// Element id the mark is registered under.
-pub(crate) const ID: &str = "cadiotheka";
-
-#[allow(clippy::needless_raw_string_hashes)]
-const RAW: &str = r###"
+pub(crate) fn cadiotheka() -> Icon {
+    Icon::new(
+        "cadiotheka",
+        r#"
     <svg
                 viewBox="0 0 128 128"
                 fill="none"
@@ -62,4 +53,6 @@ const RAW: &str = r###"
                 <rect x="41.552" y="27.2929" width="5.3033" height="1.32582" transform="rotate(45 41.552 27.2929)" fill="currentColor" />
                 <rect x="56.552" y="12.2929" width="5.3033" height="1.32582" transform="rotate(45 56.552 12.2929)" fill="currentColor" />
             </svg>
-"###;
+"#,
+    )
+}

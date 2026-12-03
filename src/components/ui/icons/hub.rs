@@ -1,19 +1,12 @@
 //! Grid glyph.
 
-use gpui::{Styled, Svg, px, svg};
-
-use crate::theme;
+use crate::components::ui::icon::Icon;
 
 /// Grid glyph.
-pub(crate) fn hub(size: f32) -> Svg {
-    svg()
-        .data(RAW.as_bytes())
-        .size(px(size))
-        .text_color(theme::SECONDARY)
-}
-
-#[allow(clippy::needless_raw_string_hashes)]
-const RAW: &str = r###"
+pub(crate) fn hub() -> Icon {
+    Icon::new(
+        "hub",
+        r#"
     <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -28,4 +21,6 @@ const RAW: &str = r###"
                 <rect x="14" y="14" width="7" height="7" />
                 <rect x="3" y="14" width="7" height="7" />
             </svg>
-"###;
+"#,
+    )
+}

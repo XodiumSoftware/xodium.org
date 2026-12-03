@@ -1,19 +1,12 @@
 //! Branch glyph.
 
-use gpui::{Styled, Svg, px, svg};
-
-use crate::theme;
+use crate::components::ui::icon::Icon;
 
 /// Branch glyph.
-pub(crate) fn branch(size: f32) -> Svg {
-    svg()
-        .data(RAW.as_bytes())
-        .size(px(size))
-        .text_color(theme::SECONDARY)
-}
-
-#[allow(clippy::needless_raw_string_hashes)]
-const RAW: &str = r###"
+pub(crate) fn branch() -> Icon {
+    Icon::new(
+        "branch",
+        r#"
     <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -28,4 +21,6 @@ const RAW: &str = r###"
                 <circle cx="6" cy="18" r="3" />
                 <path d="M18 9a9 9 0 0 1-9 9" />
             </svg>
-"###;
+"#,
+    )
+}

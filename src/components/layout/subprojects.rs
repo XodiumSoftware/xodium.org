@@ -8,7 +8,7 @@ use gpui::{
 
 use crate::components::ui::effects::hover_color::{HoverRegion, HoverTint, hover_color};
 use crate::components::ui::effects::spotlight::spotlight;
-use crate::components::ui::effects::tint_transition::icon_tint;
+use crate::components::ui::icon::HoverColor;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 
 use crate::theme;
@@ -83,19 +83,21 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
                 cx,
             );
 
-            let arrow = arrow_ne_right(("subproject-arrow", index), ARROW_SIZE, theme::SECONDARY)
-                .w(px(ARROW_SIZE))
-                .h(px(ARROW_SIZE))
+            let id = format!("subproject-arrow-{index}");
+            let arrow = arrow_ne_right(id.clone())
+                .size(px(ARROW_SIZE))
+                .on_hover_color(
+                    HoverColor {
+                        id: id.into(),
+                        hovered: hover.hovered,
+                        rest_opacity: ARROW_OPACITY,
+                        rest: theme::SECONDARY.into(),
+                        tint: theme::PRIMARY.into(),
+                    },
+                    window,
+                    cx,
+                )
                 .flex_shrink_0();
-            let (color, opacity) = icon_tint(
-                format!("subproject-arrow-{index}"),
-                hover.hovered,
-                theme::SECONDARY.into(),
-                ARROW_OPACITY,
-                theme::PRIMARY.into(),
-                window,
-                cx,
-            );
 
             hover
                 .region
@@ -113,7 +115,7 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
                                 .font_weight(gpui::FontWeight::SEMIBOLD)
                                 .child(item.title),
                         )
-                        .child(arrow.text_color(color).opacity(opacity)),
+                        .child(arrow),
                 )
                 .child(
                     div()

@@ -1,19 +1,12 @@
 //! History glyph.
 
-use gpui::{Styled, Svg, px, svg};
-
-use crate::theme;
+use crate::components::ui::icon::Icon;
 
 /// History glyph.
-pub(crate) fn history(size: f32) -> Svg {
-    svg()
-        .data(RAW.as_bytes())
-        .size(px(size))
-        .text_color(theme::SECONDARY)
-}
-
-#[allow(clippy::needless_raw_string_hashes)]
-const RAW: &str = r###"
+pub(crate) fn history() -> Icon {
+    Icon::new(
+        "history",
+        r#"
     <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -27,4 +20,6 @@ const RAW: &str = r###"
                 <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
                 <path d="M12 7v5l4 2" />
             </svg>
-"###;
+"#,
+    )
+}

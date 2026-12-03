@@ -1,19 +1,12 @@
 //! Users glyph.
 
-use gpui::{Styled, Svg, px, svg};
-
-use crate::theme;
+use crate::components::ui::icon::Icon;
 
 /// Users glyph.
-pub(crate) fn creators(size: f32) -> Svg {
-    svg()
-        .data(RAW.as_bytes())
-        .size(px(size))
-        .text_color(theme::SECONDARY)
-}
-
-#[allow(clippy::needless_raw_string_hashes)]
-const RAW: &str = r###"
+pub(crate) fn creators() -> Icon {
+    Icon::new(
+        "creators",
+        r#"
     <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -28,4 +21,6 @@ const RAW: &str = r###"
                 <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
                 <path d="M16 3.13a4 4 0 0 1 0 7.75" />
             </svg>
-"###;
+"#,
+    )
+}

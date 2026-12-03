@@ -9,8 +9,8 @@ use gpui::{
 use crate::components::ui::effects::hover_color::{HoverTint, hover_color};
 use crate::components::ui::effects::spotlight::spotlight;
 use crate::components::ui::effects::tile_enter::enter;
-use crate::components::ui::effects::tint_transition::icon_tint;
 use crate::components::ui::hatch;
+use crate::components::ui::icon::{HoverColor, Icon};
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 use crate::components::ui::icons::arrow_right::arrow_right;
 use crate::components::ui::icons::branch::branch;
@@ -61,13 +61,13 @@ struct Feature {
     /// Short supporting text.
     body: &'static str,
     /// Glyph drawn before the heading.
-    icon: fn(f32) -> gpui::Svg,
+    icon: fn() -> Icon,
 }
 
 /// A half's heading row.
 struct HalfHeader {
     /// Project mark drawn beside the name.
-    mark: Option<fn(f32, gpui::Rgba) -> Stateful<gpui::Svg>>,
+    mark: Option<fn() -> Icon>,
     /// Project name.
     title: &'static str,
     /// Year the project was established.
@@ -287,23 +287,22 @@ fn header_row(
         .items_center()
         .gap(px(12.0))
         .children(header.mark.map(|mark| {
-            let icon = mark(MARK_SIZE, theme::SECONDARY)
-                .w(px(MARK_SIZE))
-                .h(px(MARK_SIZE))
-                .flex_shrink_0();
+            let base = mark().size(px(MARK_SIZE)).flex_shrink_0();
             if links {
-                let (color, opacity) = icon_tint(
-                    format!("hero-mark-{}", header.title),
-                    hovered,
-                    theme::SECONDARY.into(),
-                    1.0,
-                    theme::PRIMARY.into(),
+                base.on_hover_color(
+                    HoverColor {
+                        id: format!("hero-mark-{}", header.title).into(),
+                        hovered,
+                        rest_opacity: 1.0,
+                        rest: theme::SECONDARY.into(),
+                        tint: theme::PRIMARY.into(),
+                    },
                     window,
                     cx,
-                );
-                icon.text_color(color).opacity(opacity).into_any_element()
+                )
+                .into_any_element()
             } else {
-                icon.into_any_element()
+                base.text_color(theme::SECONDARY).into_any_element()
             }
         }))
         .child(
@@ -322,27 +321,29 @@ fn header_row(
                                 .child(header.title),
                         )
                         .child({
-                            let arrow = arrow_ne_right(
-                                format!("hero-arrow-{}", header.title),
-                                TITLE_ARROW_SIZE,
-                                theme::SECONDARY,
-                            )
-                            .w(px(TITLE_ARROW_SIZE))
-                            .h(px(TITLE_ARROW_SIZE))
-                            .flex_shrink_0();
+                            let id = format!("hero-arrow-{}", header.title);
+                            let arrow = arrow_ne_right(id.clone())
+                                .size(px(TITLE_ARROW_SIZE))
+                                .flex_shrink_0();
                             if links {
-                                let (color, opacity) = icon_tint(
-                                    format!("hero-arrow-{}", header.title),
-                                    hovered,
-                                    theme::SECONDARY.into(),
-                                    0.7,
-                                    theme::PRIMARY.into(),
-                                    window,
-                                    cx,
-                                );
-                                arrow.text_color(color).opacity(opacity).into_any_element()
+                                arrow
+                                    .on_hover_color(
+                                        HoverColor {
+                                            id: id.into(),
+                                            hovered,
+                                            rest_opacity: 0.7,
+                                            rest: theme::SECONDARY.into(),
+                                            tint: theme::PRIMARY.into(),
+                                        },
+                                        window,
+                                        cx,
+                                    )
+                                    .into_any_element()
                             } else {
-                                arrow.opacity(0.7).into_any_element()
+                                arrow
+                                    .text_color(theme::SECONDARY)
+                                    .opacity(0.7)
+                                    .into_any_element()
                             }
                         }),
                 )
@@ -397,9 +398,9 @@ fn tile_grid(
                                     .text_size(px(12.0))
                                     .font_weight(gpui::FontWeight::SEMIBOLD)
                                     .child(
-                                        (feature.icon)(TILE_ICON_SIZE)
-                                            .w(px(TILE_ICON_SIZE))
-                                            .h(px(TILE_ICON_SIZE))
+                                        (feature.icon)()
+                                            .size(px(TILE_ICON_SIZE))
+                                            .text_color(theme::SECONDARY)
                                             .flex_shrink_0(),
                                     )
                                     .child(feature.title),
@@ -438,9 +439,9 @@ fn tile_grid(
                                     .text_size(px(12.0))
                                     .font_weight(gpui::FontWeight::SEMIBOLD)
                                     .child(
-                                        ghost(TILE_ICON_SIZE, theme::SECONDARY)
-                                            .w(px(TILE_ICON_SIZE))
-                                            .h(px(TILE_ICON_SIZE))
+                                        ghost()
+                                            .size(px(TILE_ICON_SIZE))
+                                            .text_color(theme::SECONDARY)
                                             .flex_shrink_0(),
                                     )
                                     .child(title),
