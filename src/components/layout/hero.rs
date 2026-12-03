@@ -3,13 +3,13 @@
 use gpui::prelude::FluentBuilder;
 use gpui::{
     App, CursorStyle, Div, InteractiveElement, IntoElement, ParentElement, Stateful,
-    StatefulInteractiveElement, Styled, Window, canvas, div, px,
+    StatefulInteractiveElement, Styled, Window, div, px,
 };
 
 use crate::components::ui::effects::hover_color::{HoverTint, hover_color};
 use crate::components::ui::effects::spotlight::spotlight;
 use crate::components::ui::effects::tile_enter::enter;
-use crate::components::ui::hatch;
+use crate::components::ui::hatch::Hatch;
 use crate::components::ui::icon::{HoverColor, Icon};
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 use crate::components::ui::icons::arrow_right::arrow_right;
@@ -149,33 +149,6 @@ enum TileKind {
 /// Tiles reserved in the Coming Soon half.
 const RESERVED_TILE_COUNT: usize = 3;
 
-/// Hatch pattern painted behind a half.
-#[derive(Clone, Copy)]
-enum Hatch {
-    /// A dot per cell of a square grid, painted on a canvas.
-    Dotted,
-    /// 45-degree lines, drawn by the background shader.
-    Diagonal,
-}
-
-/// The background layer of a half.
-///
-/// Diagonal stripes are a shader-tiled background, a single quad per repaint;
-/// the dotted fill has no shader counterpart and stays on the canvas.
-fn hatch_layer(hatch: Hatch) -> Div {
-    let layer = div().absolute().top_0().left_0().size_full();
-    match hatch {
-        Hatch::Diagonal => layer.bg(gpui::pattern_slash(theme::HATCH, 1.0, hatch::STEP - 1.0)),
-        Hatch::Dotted => layer.child(
-            canvas(
-                move |bounds, _, _| bounds,
-                move |bounds, _, window, _| hatch::paint_dotted(bounds, hatch::STEP, window),
-            )
-            .size_full(),
-        ),
-    }
-}
-
 /// Hero band: two project halves side by side.
 pub(crate) fn hero(window: &mut Window, cx: &mut App) -> Div {
     div()
@@ -187,7 +160,7 @@ pub(crate) fn hero(window: &mut Window, cx: &mut App) -> Div {
             TileKind::Features,
             CADIOTHEKA_FEATURES,
             Some(CADIOTHEKA_VISIT),
-            Hatch::Dotted,
+            Hatch::new(Hatch::Dotted),
         ))
         .child(div().w(px(1.0)).bg(theme::RULE))
         .child(half(
@@ -197,7 +170,7 @@ pub(crate) fn hero(window: &mut Window, cx: &mut App) -> Div {
             TileKind::Reserved(RESERVED_TILE_COUNT),
             &[],
             None,
-            Hatch::Diagonal,
+            Hatch::new(Hatch::Diagonal),
         ))
 }
 
@@ -255,7 +228,7 @@ fn half(
         .border_color(hover.color)
         .bg(hover.background)
         .overflow_hidden()
-        .child(hatch_layer(hatch))
+        .child(hatch)
         .child(spotlight(hover.pointer, hover.hovered))
         .child(header_row(header, links, hover.hovered, window, cx))
         .child(
