@@ -37,6 +37,8 @@ mod components {
     pub(crate) mod ui {
         /// ASCII mark.
         pub(crate) mod ascii_art;
+        /// Layered pointer-following glow and staggered entrance effects.
+        pub(crate) mod effect;
         /// Hatch fills painted behind a hero half.
         pub(crate) mod hatch;
         /// Icons that tint on hover.
@@ -46,10 +48,6 @@ mod components {
         pub(crate) mod effects {
             /// Eased hover tint on a region.
             pub(crate) mod hover_color;
-            /// Cursor-following glow inside a hovered region.
-            pub(crate) mod spotlight;
-            /// Staggered entrance for a group of tiles.
-            pub(crate) mod tile_enter;
         }
 
         /// Inline SVG icons.

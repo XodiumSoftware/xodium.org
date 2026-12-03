@@ -6,9 +6,8 @@ use gpui::{
     StatefulInteractiveElement, Styled, Window, div, px,
 };
 
+use crate::components::ui::effect::Effect;
 use crate::components::ui::effects::hover_color::{HoverTint, hover_color};
-use crate::components::ui::effects::spotlight::spotlight;
-use crate::components::ui::effects::tile_enter::enter;
 use crate::components::ui::hatch::Hatch;
 use crate::components::ui::icon::Icon;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
@@ -229,7 +228,13 @@ fn half(
         .bg(hover.background)
         .overflow_hidden()
         .child(hatch)
-        .child(spotlight(hover.pointer, hover.hovered))
+        .child(
+            Effect::new(Effect::Spotlight {
+                pointer: hover.pointer,
+                hovered: hover.hovered,
+            })
+            .build(window, cx),
+        )
         .child(header_row(header, links, hover.hovered, window, cx))
         .child(
             div()
@@ -333,7 +338,13 @@ fn tile_cell(
     window: &mut Window,
     cx: &mut App,
 ) -> Div {
-    enter(kind, index, count, cell, window, cx)
+    Effect::new(Effect::TileEnter {
+        kind,
+        index,
+        count,
+        cell,
+    })
+    .build(window, cx)
 }
 
 /// The tile area of one half.
