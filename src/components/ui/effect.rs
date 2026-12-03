@@ -163,8 +163,8 @@ impl Effect {
                     let step = 160.0 / 24.0;
                     let ring_alpha = 0.14 / 24.0;
 
-                    for ring in (0..24).rev() {
-                        let radius = step * (ring + 1) as f32;
+                    for ring in (1..=24u8).rev() {
+                        let radius = step * f32::from(ring);
                         let color = Hsla {
                             a: ring_alpha,
                             ..theme::SECONDARY.into()
