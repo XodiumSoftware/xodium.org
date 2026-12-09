@@ -306,7 +306,8 @@ If the mark needs to track band width, that has to be computed at the call site.
   and `rust-src` must be installed for `-Zbuild-std`.
 - `assets/static/` ships `favicon.svg` and `_headers`; `index.html` copies both
   into `dist/`. The `_headers` file carries the production CSP and the
-  COOP/COEP pair, which the shared wasm memory and WebGPU require.
+  COOP/COEP pair, which the shared wasm memory and WebGPU require. The CSP must
+  keep `'unsafe-eval'` because `wasm_thread` evals to detect its worker context.
 
 ## Claude Code Workflow
 
