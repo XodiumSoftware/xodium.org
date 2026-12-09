@@ -2,7 +2,7 @@
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, CursorStyle, Div, InteractiveElement, IntoElement, ParentElement, Stateful,
+    AnyElement, App, CursorStyle, Div, InteractiveElement, IntoElement, ParentElement, Stateful,
     StatefulInteractiveElement, Styled, Window, div, px,
 };
 
@@ -231,7 +231,7 @@ fn half(
                 pointer: hover.pointer,
                 hovered: hover.hovered,
             })
-            .build(window, cx),
+            .build(),
         )
         .child(header_row(header, links, hover.hovered, window, cx))
         .child(
@@ -246,7 +246,7 @@ fn half(
                         .text_color(theme::TERTIARY)
                         .child(header.description),
                 )
-                .child(tile_grid(&tiles, features, window, cx)),
+                .child(tile_grid(&tiles, features)),
         )
 }
 
@@ -328,31 +328,13 @@ fn header_row(
 }
 
 /// A hero tile, fading and rising into place as the band opens.
-fn tile_cell(
-    kind: &'static str,
-    index: usize,
-    count: usize,
-    cell: Div,
-    window: &mut Window,
-    cx: &mut App,
-) -> Div {
-    Effect::new(Effect::TileEnter {
-        kind,
-        index,
-        count,
-        cell,
-    })
-    .build(window, cx)
+fn tile_cell(kind: &'static str, index: usize, cell: Div) -> AnyElement {
+    Effect::new(Effect::TileEnter { kind, index, cell }).build()
 }
 
 /// The tile area of one half.
-fn tile_grid(
-    tiles: &TileKind,
-    features: &'static [Feature],
-    window: &mut Window,
-    cx: &mut App,
-) -> Div {
-    let cells: Vec<Div> = match tiles {
+fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
+    let cells: Vec<AnyElement> = match tiles {
         TileKind::Features => features
             .iter()
             .enumerate()
@@ -360,7 +342,6 @@ fn tile_grid(
                 tile_cell(
                     "hero-features",
                     index,
-                    features.len(),
                     round_tile(
                         div()
                             .p(px(12.0))
@@ -390,8 +371,6 @@ fn tile_grid(
                             ),
                         index,
                     ),
-                    window,
-                    cx,
                 )
             })
             .collect(),
@@ -401,7 +380,6 @@ fn tile_grid(
                 tile_cell(
                     "hero-reserved",
                     index,
-                    *count,
                     round_tile(
                         div()
                             .p(px(12.0))
@@ -431,8 +409,6 @@ fn tile_grid(
                             ),
                         index,
                     ),
-                    window,
-                    cx,
                 )
             })
             .collect(),

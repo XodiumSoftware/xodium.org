@@ -103,7 +103,7 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
                         pointer: hover.pointer,
                         hovered: hover.hovered,
                     })
-                    .build(window, cx),
+                    .build(),
                 )
                 .child(
                     div()

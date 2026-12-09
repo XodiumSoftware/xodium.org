@@ -2,11 +2,13 @@
 
 use std::borrow::Cow;
 use std::cell::RefCell;
+use std::rc::Rc;
 
 use gpui::{
-    App as GpuiApp, AppContext, ApplicationHandle, Bounds, WindowBounds, WindowOptions, px, size,
+    App as GpuiApp, AppContext, Application, ApplicationHandle, Bounds, WindowBounds,
+    WindowOptions, px, size,
 };
-use gpui_platform::WebBackendPreference;
+use gpui_web::{WebBackendPreference, WebPlatform};
 
 use crate::app::App as RootView;
 
@@ -80,45 +82,47 @@ thread_local! {
 
 fn main() {
     console_error_panic_hook::set_once();
-    gpui_platform::web_init();
     gpui_web::init_logging();
 
-    let handle = gpui_platform::application_with_web_backend(WebBackendPreference::Auto)
-        .run_embedded(|cx: &mut GpuiApp| {
-            cx.text_system()
-                .add_fonts(vec![
-                    Cow::Borrowed(include_bytes!(
-                        "../assets/fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf"
-                    )),
-                    Cow::Borrowed(include_bytes!(
-                        "../assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBold.ttf"
-                    )),
-                    Cow::Borrowed(include_bytes!(
-                        "../assets/fonts/ibm-plex-sans/IBMPlexSans-Italic.ttf"
-                    )),
-                    Cow::Borrowed(include_bytes!(
-                        "../assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBoldItalic.ttf"
-                    )),
-                    Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-Regular.ttf")),
-                    Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-Bold.ttf")),
-                ])
-                .expect("failed to load fonts");
+    let handle = Application::with_platform(Rc::new(WebPlatform::new_with_backend(
+        true,
+        WebBackendPreference::Auto,
+    )))
+    .run_embedded(|cx: &mut GpuiApp| {
+        cx.text_system()
+            .add_fonts(vec![
+                Cow::Borrowed(include_bytes!(
+                    "../assets/fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf"
+                )),
+                Cow::Borrowed(include_bytes!(
+                    "../assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBold.ttf"
+                )),
+                Cow::Borrowed(include_bytes!(
+                    "../assets/fonts/ibm-plex-sans/IBMPlexSans-Italic.ttf"
+                )),
+                Cow::Borrowed(include_bytes!(
+                    "../assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBoldItalic.ttf"
+                )),
+                Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-Regular.ttf")),
+                Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-Bold.ttf")),
+            ])
+            .expect("failed to load fonts");
 
-            cx.open_window(
-                WindowOptions {
-                    window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
-                        None,
-                        size(px(1200.0), px(800.0)),
-                        cx,
-                    ))),
-                    ..Default::default()
-                },
-                |_, cx| cx.new(|_| RootView::new()),
-            )
-            .expect("failed to open window");
+        cx.open_window(
+            WindowOptions {
+                window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
+                    None,
+                    size(px(1200.0), px(800.0)),
+                    cx,
+                ))),
+                ..Default::default()
+            },
+            |_, cx| cx.new(|_| RootView::new()),
+        )
+        .detach();
 
-            cx.activate(true);
-        });
+        cx.activate(true);
+    });
 
     APPLICATION.with(|cell| *cell.borrow_mut() = Some(handle));
 }

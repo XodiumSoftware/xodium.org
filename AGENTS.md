@@ -16,7 +16,7 @@
 | Category       | Technology                | Purpose                          |
 | -------------- | ------------------------- | -------------------------------- |
 | **Framework**  | GPUI                      | Elements, layout, `App`/`Window` |
-| **Backend**    | `gpui_platform` (web)     | Binds GPUI to the browser        |
+| **Backend**    | `gpui_web` (web)          | Binds GPUI to the browser        |
 | **Renderer**   | WebGPU, WebGL fallback    | Canvas painting                  |
 | **Build Tool** | Trunk                     | WASM bundler + dev server        |
 | **Docs**       | rustdoc (via `cargo doc`) | API documentation                |
@@ -27,9 +27,10 @@
 - **Book / examples**: https://github.com/zed-industries/zed/tree/main/crates/gpui
 - **Web example**: `crates/gpui_web/examples/hello_web`
 
-GPUI is not published on crates.io in a usable form. All GPUI crates are pinned to
-a single git revision in `Cargo.toml`; bump all of them together or the graph will
-not resolve.
+GPUI ships on crates.io as the `gpui-pre` snapshot crates. `gpui-pre-web` pins the
+rest of the family to its own exact version, so keep the direct `gpui` and
+`gpui_web` dependencies on the same version and bump both together or the graph
+will not resolve.
 
 ### Trunk Resources
 

@@ -4,17 +4,25 @@ use std::time::Duration;
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, Bounds, CursorStyle, Div, ElementId, Hsla, InteractiveElement, MouseMoveEvent,
-    ParentElement, Pixels, Point, Stateful, StatefulInteractiveElement, Styled, Window, canvas,
-    div, fill, point, px, size,
-};
-use gpui_base::motion::{
-    Easing, Keyframe, Keyframes, Stagger, StaggerOrigin, Timing, Transition, animate_keyframes,
-    transition,
+    Animation, AnimationExt, AnyElement, App, Bounds, CursorStyle, Div, ElementId, Hsla,
+    InteractiveElement, IntoElement, MouseMoveEvent, ParentElement, Pixels, Point, Stateful,
+    StatefulInteractiveElement, Styled, Window, canvas, div, fill, point, px, size,
 };
 
-use crate::app::EASE_DURATION;
 use crate::theme;
+use crate::utils::{ease_out_cubic, eased_hover_color};
+
+/// Pause before a tile starts fading in.
+const TILE_ENTER_HOLD: Duration = Duration::from_millis(700);
+
+/// Extra pause between neighbouring tiles.
+const TILE_ENTER_STAGGER: Duration = Duration::from_millis(90);
+
+/// How long one tile takes to settle.
+const TILE_ENTER_DURATION: Duration = Duration::from_millis(400);
+
+/// How far a tile rises as it fades in.
+const TILE_ENTER_LIFT: f32 = 8.0;
 
 /// A colour that changes when a region is hovered.
 #[derive(Clone, Copy)]
@@ -81,8 +89,6 @@ pub(crate) enum Effect {
         kind: &'static str,
         /// Position of the item within its group.
         index: usize,
-        /// Number of items in the group, used for the stagger.
-        count: usize,
         /// Cell the entrance is applied to.
         cell: Div,
     },
@@ -109,17 +115,14 @@ impl Effect {
 
     /// Builds the effect's element.
     ///
-    /// The spotlight paints on a canvas; the tile entrance animates with `window`
-    /// and `cx`, so both need those, unlike a plain element.
-    pub(crate) fn build(self, window: &mut Window, cx: &mut App) -> Div {
+    /// The spotlight paints on a canvas; the tile entrance hands its timing to
+    /// GPUI's animation element, which asks for the frames it needs.
+    pub(crate) fn build(self) -> AnyElement {
         match self {
-            Self::Spotlight { pointer, hovered } => Self::spotlight(pointer, hovered),
-            Self::TileEnter {
-                kind,
-                index,
-                count,
-                cell,
-            } => Self::tile_enter(kind, index, count, cell, window, cx),
+            Self::Spotlight { pointer, hovered } => {
+                Self::spotlight(pointer, hovered).into_any_element()
+            }
+            Self::TileEnter { kind, index, cell } => Self::tile_enter(kind, index, cell),
             Self::Hover { .. } => {
                 unreachable!("Hover effects build through build_region");
             }
@@ -182,34 +185,23 @@ impl Effect {
     }
 
     /// Fades `cell` in and lifts it into place, keyed by `kind` and its position.
-    fn tile_enter(
-        kind: &'static str,
-        index: usize,
-        count: usize,
-        cell: Div,
-        window: &mut Window,
-        cx: &mut App,
-    ) -> Div {
-        let frames = Keyframes::try_new([Keyframe::new(0.0, 0.0), Keyframe::new(1.0, 1.0)])
-            .expect("static keyframes are valid");
-        let value = animate_keyframes(
-            (kind, format!("tile-{index}")),
-            &frames,
-            Timing::new(Duration::from_millis(400))
-                .delay(
-                    (Duration::from_millis(700)
-                        + Stagger::new(Duration::from_millis(90), StaggerOrigin::First)
-                            .delay(index, count))
-                    .into(),
-                )
-                .ease(Easing::EaseOut),
-            window,
-            cx,
-        )
-        .value;
+    fn tile_enter(kind: &'static str, index: usize, cell: Div) -> AnyElement {
+        let delay = TILE_ENTER_HOLD
+            + TILE_ENTER_STAGGER.saturating_mul(u32::try_from(index).unwrap_or(u32::MAX));
+        let total = delay + TILE_ENTER_DURATION;
+        let hold = delay.as_secs_f32() / total.as_secs_f32();
 
-        let lift = px(8.0);
-        cell.relative().top(lift * (1.0 - value)).opacity(value)
+        cell.with_animation(
+            (ElementId::from(kind), format!("tile-{index}")),
+            Animation::new(total)
+                .with_easing(move |progress| ease_out_cubic((progress - hold) / (1.0 - hold))),
+            |cell, progress| {
+                cell.relative()
+                    .top(px(TILE_ENTER_LIFT) * (1.0 - progress))
+                    .opacity(progress)
+            },
+        )
+        .into_any_element()
     }
 
     /// Wires hover state onto `region` and samples the colours it eases toward.
@@ -233,27 +225,20 @@ impl Effect {
 
         let state = *hovered.read(cx);
         let is_hovered = state.flag;
-        let curve = if is_hovered {
-            Easing::EaseOut
-        } else {
-            Easing::EaseIn
-        };
 
-        let color: Hsla = transition(
+        let color = eased_hover_color(
             ElementId::NamedChild(id.clone().into(), "tint".into()),
-            if is_hovered { border.tint } else { border.rest },
-            Transition::new(EASE_DURATION).easing(curve.clone()),
+            is_hovered,
+            border.rest,
+            border.tint,
             window,
             cx,
         );
-        let background: Hsla = transition(
+        let background = eased_hover_color(
             ElementId::NamedChild(id.into(), "background".into()),
-            if is_hovered {
-                background.tint
-            } else {
-                background.rest
-            },
-            Transition::new(EASE_DURATION).easing(curve),
+            is_hovered,
+            background.rest,
+            background.tint,
             window,
             cx,
         );

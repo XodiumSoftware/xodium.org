@@ -2,12 +2,12 @@
 
 use std::time::Duration;
 
-use gpui::{App, Div, ParentElement, Styled, Window, div, px};
-use gpui_base::motion::{Easing, Keyframe, Keyframes, Timing, animate_keyframes};
+use gpui::{Animation, AnimationExt, Div, ParentElement, Styled, div, px};
 
 use crate::components::ui::ascii_art::ascii_art;
 
 use crate::theme;
+use crate::utils::ease_out_cubic;
 
 /// Size of the ASCII mark, in pixels.
 const MARK_SIZE: f32 = 9.0;
@@ -22,19 +22,9 @@ const TAGLINE_ENTER_HOLD: Duration = Duration::from_millis(700);
 const TAGLINE_ENTER_SLIDE: f32 = 12.0;
 
 /// The page's opening band: the XODIUM mark with its tagline beside it.
-pub(crate) fn header(window: &mut Window, cx: &mut App) -> Div {
-    let frames = Keyframes::try_new([Keyframe::new(0.0, 0.0), Keyframe::new(1.0, 1.0)])
-        .expect("static keyframes are valid");
-    let progress = animate_keyframes(
-        ("header", "tagline"),
-        &frames,
-        Timing::new(TAGLINE_ENTER_DURATION)
-            .delay(TAGLINE_ENTER_HOLD.into())
-            .ease(Easing::EaseOut),
-        window,
-        cx,
-    )
-    .value;
+pub(crate) fn header() -> Div {
+    let enter = TAGLINE_ENTER_HOLD + TAGLINE_ENTER_DURATION;
+    let hold = TAGLINE_ENTER_HOLD.as_secs_f32() / enter.as_secs_f32();
 
     div()
         .flex()
@@ -55,9 +45,18 @@ pub(crate) fn header(window: &mut Window, cx: &mut App) -> Div {
                 .gap(px(6.0))
                 .text_size(px(12.0))
                 .relative()
-                .left(px(TAGLINE_ENTER_SLIDE * (1.0 - progress)))
-                .opacity(progress)
                 .child(div().text_color(theme::TERTIARY).child(">"))
-                .child("BECAUSE WE CAN."),
+                .child("BECAUSE WE CAN.")
+                .with_animation(
+                    "header-tagline",
+                    Animation::new(enter).with_easing(move |progress| {
+                        ease_out_cubic((progress - hold) / (1.0 - hold))
+                    }),
+                    |tagline, progress| {
+                        tagline
+                            .left(px(TAGLINE_ENTER_SLIDE * (1.0 - progress)))
+                            .opacity(progress)
+                    },
+                ),
         )
 }
