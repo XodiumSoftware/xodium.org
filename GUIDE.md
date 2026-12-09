@@ -12,7 +12,7 @@
 
 ## Prerequisites
 
-- [Rust](https://rustup.rs/) (nightly — required by `wasm_thread`)
+- [Rust](https://rustup.rs/) (nightly — required by `wasm_thread`; the `rust-src` component is needed to rebuild the wasm standard library with atomics)
 - [Trunk](https://trunkrs.dev/) — WASM web app bundler
 
 ### Install Trunk
@@ -41,6 +41,8 @@ Build the website for production deployment.
     ```
 
 3. The output is in `dist/` directory, ready for deployment
+
+The first build recompiles the wasm standard library with atomics and shared memory (`-Zbuild-std`), so it takes noticeably longer than a plain wasm build. Trunk and the deployed `_headers` both send COOP/COEP; the app needs that cross-origin isolation to create its shared wasm memory, and fails to start without it.
 
 ## Development
 

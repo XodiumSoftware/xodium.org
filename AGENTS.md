@@ -13,13 +13,13 @@
 
 ## APIs & Tools
 
-| Category      | Technology               | Purpose                       |
-| ------------- | ------------------------ | ----------------------------- |
-| **Framework** | GPUI                     | Elements, layout, `App`/`Window` |
-| **Backend**   | `gpui_platform` (web)    | Binds GPUI to the browser     |
-| **Renderer**  | WebGPU, WebGL fallback   | Canvas painting               |
-| **Build Tool**| Trunk                    | WASM bundler + dev server     |
-| **Docs**      | rustdoc (via `cargo doc`) | API documentation            |
+| Category       | Technology                | Purpose                          |
+| -------------- | ------------------------- | -------------------------------- |
+| **Framework**  | GPUI                      | Elements, layout, `App`/`Window` |
+| **Backend**    | `gpui_platform` (web)     | Binds GPUI to the browser        |
+| **Renderer**   | WebGPU, WebGL fallback    | Canvas painting                  |
+| **Build Tool** | Trunk                     | WASM bundler + dev server        |
+| **Docs**       | rustdoc (via `cargo doc`) | API documentation                |
 
 ### GPUI Resources
 
@@ -71,10 +71,10 @@ These also exist as `just` recipes (`just lint`, `just fmt-check`, `just deps-ch
 
 ### Entry Points
 
-| File      | Purpose                                                  |
-| --------- | -------------------------------------------------------- |
-| `main.rs` | Web entry: declares the module tree, opens the window    |
-| `app.rs`  | Root view; stacks the bands in reading order             |
+| File      | Purpose                                               |
+| --------- | ----------------------------------------------------- |
+| `main.rs` | Web entry: declares the module tree, opens the window |
+| `app.rs`  | Root view; stacks the bands in reading order          |
 
 There is no `lib.rs` and no `mod.rs`. The crate is a binary, so `main.rs` owns
 `app`, and the entire `components` subtree is declared inline inside it.
@@ -90,19 +90,19 @@ Components are grouped by function in `src/components/`:
 
 #### Layout Bands (`src/components/layout/`)
 
-| Function     | File             | Purpose                                                |
-| ------------ | ---------------- | ------------------------------------------------------ |
-| `header`     | `header.rs`      | Opening band with the ASCII mark and tagline           |
-| `hero`       | `hero.rs`        | Focal band: both main projects                         |
-| `subprojects`| `subprojects.rs` | Three-card subproject links                            |
-| `footer`     | `footer.rs`      | Closing band: wordmark and site links                  |
+| Function      | File             | Purpose                                      |
+| ------------- | ---------------- | -------------------------------------------- |
+| `header`      | `header.rs`      | Opening band with the ASCII mark and tagline |
+| `hero`        | `hero.rs`        | Focal band: both main projects               |
+| `subprojects` | `subprojects.rs` | Three-card subproject links                  |
+| `footer`      | `footer.rs`      | Closing band: wordmark and site links        |
 
 #### UI Primitives (`src/components/ui/`)
 
-| Item            | File           | Purpose                                   |
-| --------------- | -------------- | ----------------------------------------- |
-| `ascii_art`     | `ascii_art.rs` | XODIUM ASCII glyph mark                   |
-| `hatch`         | `hatch.rs`     | Dotted and diagonal fills behind a half   |
+| Item        | File           | Purpose                                 |
+| ----------- | -------------- | --------------------------------------- |
+| `ascii_art` | `ascii_art.rs` | XODIUM ASCII glyph mark                 |
+| `hatch`     | `hatch.rs`     | Dotted and diagonal fills behind a half |
 
 #### UI Icons (`src/components/ui/icons/`)
 
@@ -110,20 +110,20 @@ Each icon is a function `fn(f32) -> gpui::Svg` that feeds a raw SVG payload to
 `Svg::data`. The payload is the upstream `<svg>` markup verbatim, so the artwork
 is preserved byte-for-byte.
 
-| Function           | File                 | Purpose                             |
-| ------------------ | -------------------- | ----------------------------------- |
-| `arrow_ne_right`   | `arrow_ne_right.rs`  | Up-right arrow for the subprojects  |
-| `arrow_right`      | `arrow_right.rs`     | Right arrow for the call-to-action  |
-| `branch`           | `branch.rs`          | "Open source" feature glyph         |
-| `buy_me_a_coffee`  | `buy_me_a_coffee.rs` | Buy Me a Coffee cup                 |
-| `cadiotheka`       | `cadiotheka.rs`      | Cadiotheka mark                     |
-| `creators`         | `creators.rs`        | "Built for creators" feature glyph  |
-| `ghost`            | `ghost.rs`           | Ghost for the placeholder cards     |
-| `github`           | `github.rs`          | GitHub Octocat                      |
-| `history`          | `history.rs`         | "Versioned parts" feature glyph     |
-| `hub`              | `hub.rs`             | "One hub" feature glyph             |
-| `inspect`          | `inspect.rs`         | "Inspect before you download" glyph |
-| `speed`            | `speed.rs`           | "Fast by design" feature glyph      |
+| Function          | File                 | Purpose                             |
+| ----------------- | -------------------- | ----------------------------------- |
+| `arrow_ne_right`  | `arrow_ne_right.rs`  | Up-right arrow for the subprojects  |
+| `arrow_right`     | `arrow_right.rs`     | Right arrow for the call-to-action  |
+| `branch`          | `branch.rs`          | "Open source" feature glyph         |
+| `buy_me_a_coffee` | `buy_me_a_coffee.rs` | Buy Me a Coffee cup                 |
+| `cadiotheka`      | `cadiotheka.rs`      | Cadiotheka mark                     |
+| `creators`        | `creators.rs`        | "Built for creators" feature glyph  |
+| `ghost`           | `ghost.rs`           | Ghost for the placeholder cards     |
+| `github`          | `github.rs`          | GitHub Octocat                      |
+| `history`         | `history.rs`         | "Versioned parts" feature glyph     |
+| `hub`             | `hub.rs`             | "One hub" feature glyph             |
+| `inspect`         | `inspect.rs`         | "Inspect before you download" glyph |
+| `speed`           | `speed.rs`           | "Fast by design" feature glyph      |
 
 ### Project Structure
 
@@ -231,6 +231,11 @@ There is no `target="_blank"` or `rel="noopener noreferrer"`.
 
 1. **Trunk** builds the binary to WASM, runs `wasm-bindgen`, and copies
    `data-trunk` assets from `index.html` → `dist/`.
+    - `.cargo/config.toml` enables `+atomics`, shared memory, and `-Zbuild-std`
+      because gpui-web's threaded dispatcher needs a `SharedArrayBuffer`-backed
+      memory. Building therefore needs the nightly toolchain's `rust-src`
+      component (pinned in `rust-toolchain.toml`), and the first build
+      recompiles the wasm standard library.
     - `[serve].headers` in `Trunk.toml` sets `COOP: same-origin` and
       `COEP: require-corp`. These are **required** for `SharedArrayBuffer` and
       WebGPU. Without them the app fails to start; opening `dist/index.html`
@@ -296,9 +301,11 @@ If the mark needs to track band width, that has to be computed at the call site.
   selectable text, and nothing for a crawler to index.
 - **WebGPU required** for the primary path; `WebBackendPreference::Auto` falls back
   to WebGL.
-- **Nightly toolchain** is not optional while `wasm_thread` is in the graph.
-- `assets/static/` ships `favicon.svg` (wired in `index.html`) and `_headers`, a
-  Cloudflare CSP from the previous build that `index.html` does not consume yet.
+- **Nightly toolchain** is not optional while `wasm_thread` is in the graph,
+  and `rust-src` must be installed for `-Zbuild-std`.
+- `assets/static/` ships `favicon.svg` and `_headers`; `index.html` copies both
+  into `dist/`. The `_headers` file carries the production CSP and the
+  COOP/COEP pair, which the shared wasm memory and WebGPU require.
 
 ## Claude Code Workflow
 
