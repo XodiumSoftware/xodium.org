@@ -1,10 +1,10 @@
 //! ASCII mark for the header band.
 
-use gpui::{Div, ParentElement, Styled, div};
+use gpui::{Div, ParentElement, div};
 
 /// The XODIUM lettering as an ASCII block.
 pub(crate) fn ascii_art() -> Div {
-    div().font_family("Lilex").child(
+    div().child(
         r"
          ,-.--,  _,.---._                 .=-.-.                   ___
 .--.-.  /=/, .',-.' , -  `.   _,..---._  /==/_ /.--.-. .-.-..-._ .='.'\

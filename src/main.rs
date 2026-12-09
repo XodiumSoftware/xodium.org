@@ -91,18 +91,6 @@ fn main() {
     .run_embedded(|cx: &mut GpuiApp| {
         cx.text_system()
             .add_fonts(vec![
-                Cow::Borrowed(include_bytes!(
-                    "../assets/fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf"
-                )),
-                Cow::Borrowed(include_bytes!(
-                    "../assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBold.ttf"
-                )),
-                Cow::Borrowed(include_bytes!(
-                    "../assets/fonts/ibm-plex-sans/IBMPlexSans-Italic.ttf"
-                )),
-                Cow::Borrowed(include_bytes!(
-                    "../assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBoldItalic.ttf"
-                )),
                 Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-Regular.ttf")),
                 Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-Bold.ttf")),
             ])

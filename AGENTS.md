@@ -200,8 +200,7 @@ into the WASM or used by tooling, never served.
   panic with `no default font found`. `main.rs` embeds the TTFs in `assets/fonts/`
   via `cx.text_system().add_fonts(..)`; there are no system fonts to fall back on.
 - **CSS generics do not resolve.** `"monospace"` and `"sans-serif"` are not font
-  families, so they find no face. Use the real family name (`"Lilex"`,
-  `"IBM Plex Sans"`).
+  families, so they find no face. Use the real family name (`"Lilex"`).
 
 ### Component Patterns
 
