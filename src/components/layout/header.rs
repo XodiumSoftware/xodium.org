@@ -34,16 +34,11 @@ pub(crate) fn header(window: &mut Window) -> Div {
     let enter = TAGLINE_ENTER_HOLD + TAGLINE_ENTER_DURATION;
     let hold = TAGLINE_ENTER_HOLD.as_secs_f32() / enter.as_secs_f32();
 
-    let band = div()
-        .flex()
-        .flex_wrap()
-        .gap(px(16.0))
-        .py(px(8.0))
-        .px(px(24.0));
+    let band = div().flex().gap(px(16.0)).py(px(8.0)).px(px(24.0));
     let band = if mobile {
         band.flex_col().items_start()
     } else {
-        band.items_center()
+        band.flex_wrap().items_center()
     };
 
     band.child(
