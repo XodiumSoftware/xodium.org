@@ -6,7 +6,7 @@ use gpui::{Animation, AnimationExt, Div, ParentElement, Styled, Window, div, px}
 
 use crate::components::ui::ascii_art::ascii_art;
 
-use crate::app::MOBILE_BREAKPOINT;
+use crate::app::is_mobile;
 
 use crate::theme;
 use crate::utils::ease_out_cubic;
@@ -28,7 +28,7 @@ const TAGLINE_ENTER_SLIDE: f32 = 12.0;
 
 /// The page's opening band: the XODIUM mark and its tagline.
 pub(crate) fn header(window: &mut Window) -> Div {
-    let mobile = window.viewport_size().width < px(MOBILE_BREAKPOINT);
+    let mobile = is_mobile(window);
     let scale = if mobile { MOBILE_SCALE } else { 1.0 };
 
     let enter = TAGLINE_ENTER_HOLD + TAGLINE_ENTER_DURATION;

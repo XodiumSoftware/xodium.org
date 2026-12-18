@@ -2,14 +2,14 @@
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    App, CursorStyle, Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled,
-    Window, div, px,
+    AnyElement, App, CursorStyle, Div, InteractiveElement, IntoElement, ParentElement,
+    StatefulInteractiveElement, Styled, Window, div, px,
 };
 
 use crate::components::ui::effect::{Effect, HoverRegion, HoverTint};
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 
-use crate::app::MOBILE_BREAKPOINT;
+use crate::app::is_mobile;
 
 use crate::theme;
 
@@ -54,22 +54,22 @@ const ARROW_OPACITY: f32 = 0.7;
 
 /// Subproject cards below the hero.
 pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
-    let stacked = window.viewport_size().width < px(MOBILE_BREAKPOINT);
+    let mobile = is_mobile(window);
 
     let band = div().min_h(px(BAND_MIN_HEIGHT)).flex();
-    let band = if stacked { band.flex_col() } else { band };
+    let band = if mobile { band.flex_col() } else { band };
 
     band.children(SUBPROJECT_ITEMS.iter().enumerate().map(|(index, item)| {
         let card = div()
             .id(("subproject", index))
             .when(index > 0, |this| {
-                if stacked {
+                if mobile {
                     this.border_t(px(1.0)).border_color(theme::RULE)
                 } else {
                     this.border_l(px(1.0)).border_color(theme::RULE)
                 }
             })
-            .when(!stacked, Styled::flex_1)
+            .when(!mobile, Styled::flex_1)
             .min_w_0()
             .flex()
             .flex_col()
@@ -78,6 +78,40 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
             .px(px(24.0))
             .py(px(16.0))
             .on_click(move |_, _, cx| cx.open_url(item.href));
+
+        let title_row = |arrow: AnyElement| {
+            div()
+                .flex()
+                .items_center()
+                .gap(px(6.0))
+                .child(
+                    div()
+                        .text_size(px(14.0))
+                        .font_weight(gpui::FontWeight::SEMIBOLD)
+                        .child(item.title),
+                )
+                .child(arrow)
+        };
+
+        let desc = div()
+            .min_w_0()
+            .text_size(px(12.0))
+            .text_color(theme::TERTIARY)
+            .whitespace_normal()
+            .child(item.desc);
+
+        let id = format!("subproject-arrow-{index}");
+
+        if mobile {
+            let arrow = arrow_ne_right(id)
+                .size(px(ARROW_SIZE))
+                .text_color(theme::SECONDARY)
+                .opacity(ARROW_OPACITY)
+                .flex_shrink_0()
+                .into_any_element();
+
+            return card.child(title_row(arrow)).child(desc).into_any_element();
+        }
 
         let hover: HoverRegion = Effect::new(Effect::Hover {
             id: format!("subproject-{index}").into(),
@@ -88,7 +122,6 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
         })
         .build_region(window, cx);
 
-        let id = format!("subproject-arrow-{index}");
         let arrow = arrow_ne_right(id.clone())
             .size(px(ARROW_SIZE))
             .on_hover_color(
@@ -100,7 +133,8 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
                 cx,
             )
             .opacity(ARROW_OPACITY)
-            .flex_shrink_0();
+            .flex_shrink_0()
+            .into_any_element();
 
         hover
             .region
@@ -113,26 +147,8 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
                 })
                 .build(),
             )
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(6.0))
-                    .child(
-                        div()
-                            .text_size(px(14.0))
-                            .font_weight(gpui::FontWeight::SEMIBOLD)
-                            .child(item.title),
-                    )
-                    .child(arrow),
-            )
-            .child(
-                div()
-                    .min_w_0()
-                    .text_size(px(12.0))
-                    .text_color(theme::TERTIARY)
-                    .whitespace_normal()
-                    .child(item.desc),
-            )
+            .child(title_row(arrow))
+            .child(desc)
+            .into_any_element()
     }))
 }

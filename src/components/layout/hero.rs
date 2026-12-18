@@ -20,7 +20,7 @@ use crate::components::ui::icons::hub::hub;
 use crate::components::ui::icons::inspect::inspect;
 use crate::components::ui::icons::speed::speed;
 
-use crate::app::MOBILE_BREAKPOINT;
+use crate::app::is_mobile;
 
 use crate::theme;
 
@@ -151,7 +151,7 @@ const RESERVED_TILE_COUNT: usize = 3;
 
 /// Hero band: two project halves.
 pub(crate) fn hero(window: &mut Window, cx: &mut App) -> Div {
-    let stacked = window.viewport_size().width < px(MOBILE_BREAKPOINT);
+    let mobile = is_mobile(window);
 
     let cadiotheka = half(
         window,
@@ -162,7 +162,7 @@ pub(crate) fn hero(window: &mut Window, cx: &mut App) -> Div {
         Some(CADIOTHEKA_VISIT),
         Hatch::new(Hatch::Dotted),
     )
-    .when(!stacked, Styled::flex_1);
+    .when(!mobile, Styled::flex_1);
 
     let coming_soon = half(
         window,
@@ -173,15 +173,15 @@ pub(crate) fn hero(window: &mut Window, cx: &mut App) -> Div {
         None,
         Hatch::new(Hatch::Diagonal),
     )
-    .when(!stacked, Styled::flex_1);
+    .when(!mobile, Styled::flex_1);
 
-    let rule = if stacked {
+    let rule = if mobile {
         div().h(px(1.0)).bg(theme::RULE)
     } else {
         div().w(px(1.0)).bg(theme::RULE)
     };
 
-    let band = if stacked {
+    let band = if mobile {
         div().flex().flex_col()
     } else {
         div().flex()
@@ -203,8 +203,8 @@ fn half(
     visit_href: Option<&'static str>,
     hatch: Hatch,
 ) -> Stateful<Div> {
+    let mobile = is_mobile(window);
     let links = visit_href.is_some();
-    let pointer = links.then_some(CursorStyle::PointingHand);
 
     let region = div()
         .id(header.title)
@@ -218,6 +218,30 @@ fn half(
         None => region,
     };
 
+    let body = div()
+        .flex()
+        .flex_col()
+        .gap(px(16.0))
+        .when(!links, |this| this.opacity(UNANNOUNCED_OPACITY))
+        .child(
+            div()
+                .text_size(px(12.0))
+                .text_color(theme::TERTIARY)
+                .child(header.description),
+        )
+        .child(tile_grid(&tiles, features));
+
+    if mobile {
+        return region
+            .border(px(1.0))
+            .border_color(gpui::transparent_black())
+            .overflow_hidden()
+            .child(hatch)
+            .child(header_row(header, None, window, cx))
+            .child(body);
+    }
+
+    let pointer = links.then_some(CursorStyle::PointingHand);
     let (border, background) = if links {
         (
             HoverTint::new(gpui::transparent_black(), theme::PRIMARY),
@@ -250,28 +274,19 @@ fn half(
             })
             .build(),
         )
-        .child(header_row(header, links, hover.hovered, window, cx))
-        .child(
-            div()
-                .flex()
-                .flex_col()
-                .gap(px(16.0))
-                .when(!links, |this| this.opacity(UNANNOUNCED_OPACITY))
-                .child(
-                    div()
-                        .text_size(px(12.0))
-                        .text_color(theme::TERTIARY)
-                        .child(header.description),
-                )
-                .child(tile_grid(&tiles, features)),
-        )
+        .child(header_row(
+            header,
+            links.then_some(hover.hovered),
+            window,
+            cx,
+        ))
+        .child(body)
 }
 
 /// The tile area of one half.
 fn header_row(
     header: &HalfHeader,
-    links: bool,
-    hovered: bool,
+    hovered: Option<bool>,
     window: &mut Window,
     cx: &mut App,
 ) -> Div {
@@ -281,18 +296,18 @@ fn header_row(
         .gap(px(12.0))
         .children(header.mark.map(|mark| {
             let base = mark().size(px(MARK_SIZE)).flex_shrink_0();
-            if links {
-                base.on_hover_color(
-                    format!("hero-mark-{}", header.title),
-                    hovered,
-                    theme::SECONDARY.into(),
-                    theme::PRIMARY.into(),
-                    window,
-                    cx,
-                )
-                .into_any_element()
-            } else {
-                base.text_color(theme::SECONDARY).into_any_element()
+            match hovered {
+                Some(hovered) => base
+                    .on_hover_color(
+                        format!("hero-mark-{}", header.title),
+                        hovered,
+                        theme::SECONDARY.into(),
+                        theme::PRIMARY.into(),
+                        window,
+                        cx,
+                    )
+                    .into_any_element(),
+                None => base.text_color(theme::SECONDARY).into_any_element(),
             }
         }))
         .child(
@@ -315,8 +330,8 @@ fn header_row(
                             let arrow = arrow_ne_right(id.clone())
                                 .size(px(TITLE_ARROW_SIZE))
                                 .flex_shrink_0();
-                            if links {
-                                arrow
+                            match hovered {
+                                Some(hovered) => arrow
                                     .on_hover_color(
                                         id,
                                         hovered,
@@ -326,12 +341,11 @@ fn header_row(
                                         cx,
                                     )
                                     .opacity(0.7)
-                                    .into_any_element()
-                            } else {
-                                arrow
+                                    .into_any_element(),
+                                None => arrow
                                     .text_color(theme::SECONDARY)
                                     .opacity(0.7)
-                                    .into_any_element()
+                                    .into_any_element(),
                             }
                         }),
                 )

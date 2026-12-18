@@ -31,6 +31,11 @@ const FRAME_INSET: f32 = 18.0;
 /// Viewport width below which bands stack.
 pub(crate) const MOBILE_BREAKPOINT: f32 = 768.0;
 
+/// Whether the viewport is below the mobile breakpoint.
+pub(crate) fn is_mobile(window: &Window) -> bool {
+    window.viewport_size().width < px(MOBILE_BREAKPOINT)
+}
+
 /// Root view hosting the page bands.
 ///
 /// The page scrolls itself rather than relying on overflow scrolling: the wheel only

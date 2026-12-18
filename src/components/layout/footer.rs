@@ -1,16 +1,16 @@
 //! Site footer: the closing band of the sheet.
 
 use gpui::{
-    App, CursorStyle, Div, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled,
-    Window, div, px,
+    App, CursorStyle, Div, InteractiveElement, IntoElement, ParentElement,
+    StatefulInteractiveElement, Styled, Window, div, px,
 };
 
-use crate::components::ui::effect::{Effect, HoverTint};
+use crate::components::ui::effect::{Effect, HoverRegion, HoverTint};
 use crate::components::ui::icon::Icon;
 use crate::components::ui::icons::{buy_me_a_coffee::buy_me_a_coffee, github::github};
 use crate::utils::eased_hover_color;
 
-use crate::app::MOBILE_BREAKPOINT;
+use crate::app::is_mobile;
 
 use crate::theme;
 
@@ -89,11 +89,8 @@ const MOBILE_SCALE: f32 = 0.8;
 /// It grows to fill whatever height the bands above leave, so the sheet's side rules
 /// always run to the bottom of the viewport on a short page.
 pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
-    let scale = if window.viewport_size().width < px(MOBILE_BREAKPOINT) {
-        MOBILE_SCALE
-    } else {
-        1.0
-    };
+    let mobile = is_mobile(window);
+    let scale = if mobile { MOBILE_SCALE } else { 1.0 };
 
     div()
         .flex()
@@ -114,6 +111,18 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                 .items_center()
                 .gap(px(LINK_GAP * scale))
                 .on_click(move |_, _, cx| cx.open_url(link.href));
+
+            if mobile {
+                return row
+                    .child(div().opacity(0.5).child("·"))
+                    .child(
+                        div()
+                            .underline()
+                            .text_color(theme::TERTIARY)
+                            .child(link.label),
+                    )
+                    .into_any_element();
+            }
 
             let hover = Effect::new(Effect::Hover {
                 id: format!("footer-link-{}", link.label).into(),
@@ -137,6 +146,7 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                 .region
                 .child(div().opacity(0.5).child("·"))
                 .child(div().underline().text_color(color).child(link.label))
+                .into_any_element()
         }))
         .children(FOOTER_ICON_LINKS.iter().enumerate().map(|(index, link)| {
             let row = div()
@@ -146,7 +156,19 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                 .gap(px(LINK_GAP * scale))
                 .on_click(move |_, _, cx| cx.open_url(link.href));
 
-            let hover = Effect::new(Effect::Hover {
+            if mobile {
+                return row
+                    .child(div().opacity(0.5).child("·"))
+                    .child(
+                        (link.icon)()
+                            .size(px(link.width * scale))
+                            .text_color(theme::TERTIARY)
+                            .flex_shrink_0(),
+                    )
+                    .into_any_element();
+            }
+
+            let hover: HoverRegion = Effect::new(Effect::Hover {
                 id: format!("footer-icon-{index}").into(),
                 region: row,
                 pointer: Some(CursorStyle::PointingHand),
@@ -171,5 +193,6 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                 .region
                 .child(div().opacity(0.5).child("·"))
                 .child(icon)
+                .into_any_element()
         }))
 }
