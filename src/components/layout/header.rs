@@ -21,13 +21,14 @@ const TAGLINE_ENTER_HOLD: Duration = Duration::from_millis(700);
 /// How far the tagline slides from the left as it opens.
 const TAGLINE_ENTER_SLIDE: f32 = 12.0;
 
-/// The page's opening band: the XODIUM mark with its tagline beside it.
+/// The page's opening band: the XODIUM mark and its tagline.
 pub(crate) fn header() -> Div {
     let enter = TAGLINE_ENTER_HOLD + TAGLINE_ENTER_DURATION;
     let hold = TAGLINE_ENTER_HOLD.as_secs_f32() / enter.as_secs_f32();
 
     div()
         .flex()
+        .flex_wrap()
         .items_center()
         .gap(px(16.0))
         .py(px(8.0))
@@ -36,7 +37,8 @@ pub(crate) fn header() -> Div {
             ascii_art()
                 .text_size(px(MARK_SIZE))
                 .line_height(px(MARK_SIZE * 1.15))
-                .text_color(theme::TERTIARY),
+                .text_color(theme::TERTIARY)
+                .flex_shrink_0(),
         )
         .child(
             div()
@@ -45,6 +47,7 @@ pub(crate) fn header() -> Div {
                 .gap(px(6.0))
                 .text_size(px(12.0))
                 .relative()
+                .flex_shrink_0()
                 .child(div().text_color(theme::TERTIARY).child(">"))
                 .child("BECAUSE WE CAN.")
                 .with_animation(
