@@ -10,6 +10,8 @@ use crate::components::ui::icon::Icon;
 use crate::components::ui::icons::{buy_me_a_coffee::buy_me_a_coffee, github::github};
 use crate::utils::eased_hover_color;
 
+use crate::app::MOBILE_BREAKPOINT;
+
 use crate::theme;
 
 /// A single text link in the footer.
@@ -70,11 +72,29 @@ const FOOTER_ICON_LINKS: &[FooterIconLink] = &[
 /// Font size of a footer label.
 const LABEL_SIZE: f32 = 10.4;
 
+/// Vertical padding of the footer band.
+const BAND_PADDING: f32 = 24.0;
+
+/// Gap between footer entries.
+const BAND_GAP: f32 = 8.0;
+
+/// Gap between a separator dot and its entry.
+const LINK_GAP: f32 = 8.0;
+
+/// Footer scale applied on narrow viewports.
+const MOBILE_SCALE: f32 = 0.8;
+
 /// Blueprint footer: the site's closing line of links.
 ///
 /// It grows to fill whatever height the bands above leave, so the sheet's side rules
 /// always run to the bottom of the viewport on a short page.
 pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
+    let scale = if window.viewport_size().width < px(MOBILE_BREAKPOINT) {
+        MOBILE_SCALE
+    } else {
+        1.0
+    };
+
     div()
         .flex()
         .flex_1()
@@ -82,9 +102,9 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
         .items_center()
         .content_center()
         .justify_center()
-        .gap(px(8.0))
-        .py(px(24.0))
-        .text_size(px(LABEL_SIZE))
+        .gap(px(BAND_GAP * scale))
+        .py(px(BAND_PADDING * scale))
+        .text_size(px(LABEL_SIZE * scale))
         .text_color(theme::TERTIARY)
         .child("XODIUM™")
         .children(FOOTER_LINKS.iter().map(|link| {
@@ -92,7 +112,7 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                 .id(link.label)
                 .flex()
                 .items_center()
-                .gap(px(8.0))
+                .gap(px(LINK_GAP * scale))
                 .on_click(move |_, _, cx| cx.open_url(link.href));
 
             let hover = Effect::new(Effect::Hover {
@@ -123,7 +143,7 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                 .id(("footer-icon", index))
                 .flex()
                 .items_center()
-                .gap(px(8.0))
+                .gap(px(LINK_GAP * scale))
                 .on_click(move |_, _, cx| cx.open_url(link.href));
 
             let hover = Effect::new(Effect::Hover {
@@ -136,7 +156,7 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
             .build_region(window, cx);
 
             let icon = (link.icon)()
-                .size(px(link.width))
+                .size(px(link.width * scale))
                 .on_hover_color(
                     format!("footer-icon-tint-{index}"),
                     hover.hovered,
