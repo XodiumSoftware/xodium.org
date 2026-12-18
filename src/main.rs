@@ -8,7 +8,7 @@ use gpui::{
     App as GpuiApp, AppContext, Application, ApplicationHandle, Bounds, WindowBounds,
     WindowOptions, px, size,
 };
-use gpui_web::{WebBackendPreference, WebPlatform};
+use gpui_platform_web::{WebBackendPreference, WebPlatform};
 
 use crate::app::App as RootView;
 
@@ -82,7 +82,7 @@ thread_local! {
 
 fn main() {
     console_error_panic_hook::set_once();
-    gpui_web::init_logging();
+    gpui_platform_web::init_logging();
 
     let handle = Application::with_platform(Rc::new(WebPlatform::new_with_backend(
         true,

@@ -5,8 +5,8 @@ publish = false
 
 [dependencies]
 console_error_panic_hook = "0.1.7"
-gpui = { package = "gpui-pre", version = "0.3.16" }
-gpui_web = { package = "gpui-pre-web", version = "0.3.16" }
+gpui = "0.3.0"
+gpui_platform_web = "0.3.0"
 
 [lints.rust]
 missing_docs = "deny"
