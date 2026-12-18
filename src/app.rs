@@ -28,6 +28,9 @@ const COLUMN_MAX_WIDTH: f32 = 1024.0;
 /// Smallest gap kept between the page column and the viewport edge.
 const FRAME_INSET: f32 = 18.0;
 
+/// Viewport width below which bands stack.
+pub(crate) const MOBILE_BREAKPOINT: f32 = 768.0;
+
 /// Root view hosting the page bands.
 ///
 /// The page scrolls itself rather than relying on overflow scrolling: the wheel only

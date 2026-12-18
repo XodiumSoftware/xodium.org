@@ -9,6 +9,8 @@ use gpui::{
 use crate::components::ui::effect::{Effect, HoverRegion, HoverTint};
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 
+use crate::app::MOBILE_BREAKPOINT;
+
 use crate::theme;
 
 /// A single card in the subprojects band.
@@ -50,81 +52,87 @@ const ARROW_SIZE: f32 = 11.0;
 /// Opacity of the arrow while its card is not hovered.
 const ARROW_OPACITY: f32 = 0.7;
 
-/// Equal-width subproject cards, below the hero.
+/// Subproject cards below the hero.
 pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
-    div()
-        .min_h(px(BAND_MIN_HEIGHT))
-        .flex()
-        .children(SUBPROJECT_ITEMS.iter().enumerate().map(|(index, item)| {
-            let card = div()
-                .id(("subproject", index))
-                .when(index > 0, |this| {
+    let stacked = window.viewport_size().width < px(MOBILE_BREAKPOINT);
+
+    let band = div().min_h(px(BAND_MIN_HEIGHT)).flex();
+    let band = if stacked { band.flex_col() } else { band };
+
+    band.children(SUBPROJECT_ITEMS.iter().enumerate().map(|(index, item)| {
+        let card = div()
+            .id(("subproject", index))
+            .when(index > 0, |this| {
+                if stacked {
+                    this.border_t(px(1.0)).border_color(theme::RULE)
+                } else {
                     this.border_l(px(1.0)).border_color(theme::RULE)
-                })
-                .flex_1()
-                .min_w_0()
-                .flex()
-                .flex_col()
-                .justify_center()
-                .gap(px(8.0))
-                .px(px(24.0))
-                .py(px(16.0))
-                .on_click(move |_, _, cx| cx.open_url(item.href));
-
-            let hover: HoverRegion = Effect::new(Effect::Hover {
-                id: format!("subproject-{index}").into(),
-                region: card,
-                pointer: Some(CursorStyle::PointingHand),
-                border: HoverTint::none(),
-                background: HoverTint::new(gpui::transparent_black(), theme::HOVER_FILL),
+                }
             })
-            .build_region(window, cx);
+            .when(!stacked, Styled::flex_1)
+            .min_w_0()
+            .flex()
+            .flex_col()
+            .justify_center()
+            .gap(px(8.0))
+            .px(px(24.0))
+            .py(px(16.0))
+            .on_click(move |_, _, cx| cx.open_url(item.href));
 
-            let id = format!("subproject-arrow-{index}");
-            let arrow = arrow_ne_right(id.clone())
-                .size(px(ARROW_SIZE))
-                .on_hover_color(
-                    id,
-                    hover.hovered,
-                    theme::SECONDARY.into(),
-                    theme::PRIMARY.into(),
-                    window,
-                    cx,
-                )
-                .opacity(ARROW_OPACITY)
-                .flex_shrink_0();
+        let hover: HoverRegion = Effect::new(Effect::Hover {
+            id: format!("subproject-{index}").into(),
+            region: card,
+            pointer: Some(CursorStyle::PointingHand),
+            border: HoverTint::none(),
+            background: HoverTint::new(gpui::transparent_black(), theme::HOVER_FILL),
+        })
+        .build_region(window, cx);
 
-            hover
-                .region
-                .bg(hover.background)
-                .overflow_hidden()
-                .child(
-                    Effect::new(Effect::Spotlight {
-                        pointer: hover.pointer,
-                        hovered: hover.hovered,
-                    })
-                    .build(),
-                )
-                .child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap(px(6.0))
-                        .child(
-                            div()
-                                .text_size(px(14.0))
-                                .font_weight(gpui::FontWeight::SEMIBOLD)
-                                .child(item.title),
-                        )
-                        .child(arrow),
-                )
-                .child(
-                    div()
-                        .min_w_0()
-                        .text_size(px(12.0))
-                        .text_color(theme::TERTIARY)
-                        .whitespace_normal()
-                        .child(item.desc),
-                )
-        }))
+        let id = format!("subproject-arrow-{index}");
+        let arrow = arrow_ne_right(id.clone())
+            .size(px(ARROW_SIZE))
+            .on_hover_color(
+                id,
+                hover.hovered,
+                theme::SECONDARY.into(),
+                theme::PRIMARY.into(),
+                window,
+                cx,
+            )
+            .opacity(ARROW_OPACITY)
+            .flex_shrink_0();
+
+        hover
+            .region
+            .bg(hover.background)
+            .overflow_hidden()
+            .child(
+                Effect::new(Effect::Spotlight {
+                    pointer: hover.pointer,
+                    hovered: hover.hovered,
+                })
+                .build(),
+            )
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(6.0))
+                    .child(
+                        div()
+                            .text_size(px(14.0))
+                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .child(item.title),
+                    )
+                    .child(arrow),
+            )
+            .child(
+                div()
+                    .min_w_0()
+                    .text_size(px(12.0))
+                    .text_color(theme::TERTIARY)
+                    .whitespace_normal()
+                    .child(item.desc),
+            )
+    }))
 }

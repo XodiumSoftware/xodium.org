@@ -20,6 +20,8 @@ use crate::components::ui::icons::hub::hub;
 use crate::components::ui::icons::inspect::inspect;
 use crate::components::ui::icons::speed::speed;
 
+use crate::app::MOBILE_BREAKPOINT;
+
 use crate::theme;
 
 /// Size of a tile's glyph.
@@ -147,29 +149,45 @@ enum TileKind {
 /// Tiles reserved in the Coming Soon half.
 const RESERVED_TILE_COUNT: usize = 3;
 
-/// Hero band: two project halves side by side.
+/// Hero band: two project halves.
 pub(crate) fn hero(window: &mut Window, cx: &mut App) -> Div {
-    div()
-        .flex()
-        .child(half(
-            window,
-            cx,
-            &CADIOTHEKA_HEADER,
-            TileKind::Features,
-            CADIOTHEKA_FEATURES,
-            Some(CADIOTHEKA_VISIT),
-            Hatch::new(Hatch::Dotted),
-        ))
-        .child(div().w(px(1.0)).bg(theme::RULE))
-        .child(half(
-            window,
-            cx,
-            &COMING_SOON_HEADER,
-            TileKind::Reserved(RESERVED_TILE_COUNT),
-            &[],
-            None,
-            Hatch::new(Hatch::Diagonal),
-        ))
+    let stacked = window.viewport_size().width < px(MOBILE_BREAKPOINT);
+
+    let cadiotheka = half(
+        window,
+        cx,
+        &CADIOTHEKA_HEADER,
+        TileKind::Features,
+        CADIOTHEKA_FEATURES,
+        Some(CADIOTHEKA_VISIT),
+        Hatch::new(Hatch::Dotted),
+    )
+    .when(!stacked, Styled::flex_1);
+
+    let coming_soon = half(
+        window,
+        cx,
+        &COMING_SOON_HEADER,
+        TileKind::Reserved(RESERVED_TILE_COUNT),
+        &[],
+        None,
+        Hatch::new(Hatch::Diagonal),
+    )
+    .when(!stacked, Styled::flex_1);
+
+    let rule = if stacked {
+        div().h(px(1.0)).bg(theme::RULE)
+    } else {
+        div().w(px(1.0)).bg(theme::RULE)
+    };
+
+    let band = if stacked {
+        div().flex().flex_col()
+    } else {
+        div().flex()
+    };
+
+    band.child(cadiotheka).child(rule).child(coming_soon)
 }
 
 /// Destination the Cadiotheka half links to.
@@ -191,7 +209,6 @@ fn half(
     let region = div()
         .id(header.title)
         .relative()
-        .flex_1()
         .flex()
         .flex_col()
         .gap(px(16.0))
