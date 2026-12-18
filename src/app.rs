@@ -28,6 +28,9 @@ const COLUMN_MAX_WIDTH: f32 = 1024.0;
 /// Smallest gap kept between the page column and the viewport edge.
 const FRAME_INSET: f32 = 18.0;
 
+/// Thickness of the page column's side rules, in pixels.
+const COLUMN_RULE: f32 = 1.0;
+
 /// Viewport width below which bands stack.
 pub(crate) const MOBILE_BREAKPOINT: f32 = 768.0;
 
@@ -82,6 +85,7 @@ impl Render for App {
 
         let available = window.viewport_size().width;
         let inset = ((available - px(COLUMN_MAX_WIDTH)) / 2.0).max(px(FRAME_INSET));
+        let content_width = available - inset * 2.0 - px(COLUMN_RULE * 2.0);
 
         let from = -self.scroll_handle.offset().y;
         let target = self.target;
@@ -112,10 +116,10 @@ impl Render for App {
                     .left(inset)
                     .right(inset)
                     .track_scroll(&scroll_handle)
-                    .border_l(px(1.0))
-                    .border_r(px(1.0))
+                    .border_l(px(COLUMN_RULE))
+                    .border_r(px(COLUMN_RULE))
                     .border_color(theme::RULE)
-                    .child(header(window))
+                    .child(header(window, content_width))
                     .child(banded(hero(window, cx)))
                     .child(banded(subprojects(window, cx)))
                     .child(banded(footer(window, cx)))

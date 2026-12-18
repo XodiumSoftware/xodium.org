@@ -2,6 +2,9 @@
 
 use gpui::{Div, ParentElement, div};
 
+/// Widest line of the mark, in characters.
+pub(crate) const MARK_COLUMNS: usize = 72;
+
 /// The XODIUM lettering as an ASCII block.
 pub(crate) fn ascii_art() -> Div {
     div().child(
