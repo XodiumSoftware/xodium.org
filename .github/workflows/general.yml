@@ -39,7 +39,7 @@ jobs:
 
       - id: setup_rust
         name: Setup Rust
-        uses: actions-rust-lang/setup-rust-toolchain@v2.0.2
+        uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410
         with:
           toolchain: nightly
           components: rustfmt, clippy, rust-src
@@ -51,7 +51,7 @@ jobs:
 
       - id: run_sccache_cache
         name: Run sccache-cache
-        uses: mozilla-actions/sccache-action@v0.0.11
+        uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba
 
       - id: cache_dependencies
         name: Cache dependencies
@@ -78,7 +78,7 @@ jobs:
 
       - id: install_cargo_binstall
         name: Install cargo-binstall
-        uses: cargo-bins/cargo-binstall@v1.30.0
+        uses: cargo-bins/cargo-binstall@61bf47cba4e290bf1ba43faad383b29f44f7e5c6
 
       - id: run_cargo_machete
         name: Run cargo-machete
@@ -104,7 +104,7 @@ jobs:
 
       - id: setup_rust
         name: Setup Rust
-        uses: actions-rust-lang/setup-rust-toolchain@v2.0.2
+        uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410
         with:
           toolchain: nightly
           # Rebuilding std for wasm32 with atomics needs the std sources.
@@ -117,7 +117,7 @@ jobs:
 
       - id: run_sccache_cache
         name: Run sccache-cache
-        uses: mozilla-actions/sccache-action@v0.0.11
+        uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba
 
       - id: cache_dependencies
         name: Cache dependencies
@@ -138,7 +138,7 @@ jobs:
 
       - id: setup_trunk
         name: Setup Trunk
-        uses: jetli/trunk-action@v0.5.1
+        uses: jetli/trunk-action@1346cc09eace4beb84e403e199a471346d4684c9
         with:
           version: ${{ env.TRUNK_VERSION }}
 
@@ -171,7 +171,7 @@ jobs:
 
       - id: deploy
         name: Deploy to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v4.1.3
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
