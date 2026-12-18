@@ -20,6 +20,9 @@ const MOBILE_SCALE: f32 = 0.8;
 /// Horizontal padding of the header band, in pixels.
 const BAND_PADDING: f32 = 24.0;
 
+/// Gap between the mark and the tagline, in pixels.
+const BAND_GAP: f32 = 16.0;
+
 /// How long the tagline takes to settle.
 const TAGLINE_ENTER_DURATION: Duration = Duration::from_millis(400);
 
@@ -53,11 +56,11 @@ pub(crate) fn header(window: &mut Window, content_width: Pixels) -> Div {
     let enter = TAGLINE_ENTER_HOLD + TAGLINE_ENTER_DURATION;
     let hold = TAGLINE_ENTER_HOLD.as_secs_f32() / enter.as_secs_f32();
 
-    let band = div().flex().gap(px(16.0)).py(px(8.0)).px(px(BAND_PADDING));
+    let band = div().flex().py(px(8.0)).px(px(BAND_PADDING));
     let band = if mobile {
-        band.flex_col().items_start()
+        band.flex_col().items_start().pb(px(8.0 + BAND_GAP))
     } else {
-        band.flex_wrap().items_center()
+        band.flex_wrap().items_center().gap(px(BAND_GAP))
     };
 
     band.child(
