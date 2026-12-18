@@ -9,6 +9,7 @@ use gpui::{
     WindowOptions, px, size,
 };
 use gpui_platform_web::{WebBackendPreference, WebPlatform};
+use web_sys::wasm_bindgen::JsCast;
 
 use crate::app::App as RootView;
 
@@ -80,9 +81,50 @@ thread_local! {
     static APPLICATION: RefCell<Option<ApplicationHandle>> = const { RefCell::new(None) };
 }
 
+/// Applies inline declarations to an element, warning on the first failure.
+fn set_declarations(element: &web_sys::HtmlElement, declarations: &[(&str, &str)]) {
+    let style = element.style();
+    let applied = declarations
+        .iter()
+        .copied()
+        .try_for_each(|(property, value)| style.set_property(property, value));
+
+    if let Err(error) = applied {
+        let reason = error.as_string().unwrap_or_default();
+        log::warn!("failed to style the host page: {reason}");
+    }
+}
+
+/// Sizes the host document and gives it the sheet colour behind the canvas.
+fn style_document() {
+    let Some(document) = web_sys::window().and_then(|window| window.document()) else {
+        return;
+    };
+
+    if let Some(html) = document
+        .document_element()
+        .and_then(|element| element.dyn_into::<web_sys::HtmlElement>().ok())
+    {
+        set_declarations(&html, &[("height", "100%")]);
+    }
+
+    if let Some(body) = document.body() {
+        let background = theme::css_hex(theme::BASE);
+        set_declarations(
+            &body,
+            &[
+                ("margin", "0"),
+                ("height", "100%"),
+                ("background", background.as_str()),
+            ],
+        );
+    }
+}
+
 fn main() {
     console_error_panic_hook::set_once();
     gpui_platform_web::init_logging();
+    style_document();
 
     let handle = Application::with_platform(Rc::new(WebPlatform::new_with_backend(
         true,
