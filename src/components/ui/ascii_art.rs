@@ -23,163 +23,6 @@ pub(crate) fn reveal_duration() -> Duration {
     LETTER_ENTER_DURATION + LETTER_ENTER_STAGGER * 5
 }
 
-/// The X of the Chiseled wordmark.
-const CHISELED_X: &[&str] = &[r"
-         ,-.--,
-.--.-.  /=/, .'
-\==\ -\/=/- /
- \==\ `-' ,/
-  |==|,  - |
- /==/   ,   \
-/==/, .--, - \
-\==\- \/=/ , /
- `--`-'  `--`
-"];
-
-/// The O of the Chiseled wordmark.
-const CHISELED_O: &[&str] = &[r"
-    _,.---._
-  ,-.' , -  `.
- /==/_,  ,  - \
-|==|   .=.     |
-|==|_ : ;=:  - |
-|==| , '='     |
- \==\ -    ,_ /
-  '.='. -   .'
-    `--`--''
-"];
-
-/// The D of the Chiseled wordmark.
-const CHISELED_D: &[&str] = &[r"
-
-  _,..---._
-/==/,   -  \
-|==|   _   _\
-|==|  .=.   |
-|==|,|   | -|
-|==|  '='   /
-|==|-,   _`/
-`-.`.____.'
-"];
-
-/// The I of the Chiseled wordmark.
-const CHISELED_I: &[&str] = &[r"
-   .=-.-.
-  /==/_ /
- |==|, |
- |==|  |
- |==|- |
- |==| ,|
- |==|- |
- /==/. /
- `--`-`
-"];
-
-/// The U of the Chiseled wordmark.
-const CHISELED_U: &[&str] = &[r"
-
- .--.-. .-.-.
-/==/ -|/=/  /
-|==| ,||=| -|
-|==|- | =/  |
-|==|,  \/ - |
-|==|-   ,   /
-/==/ , _  .'/
- `--`..---'
-"];
-
-/// The M of the Chiseled wordmark.
-const CHISELED_M: &[&str] = &[r"
-         ___
-  .-._ .'=.'\
- /==/ \|==|  |
- |==|,|  / - |
- |==|  \/  , |
- |==|- ,   _ |
- |==| _ /\   |
- /==/  / / , /
- `--`./  `--`
-"];
-
-/// The X of the Bloody wordmark.
-const BLOODY_X: &[&str] = &[r"
-▒██   ██▒
-▒▒ █ █ ▒░
-░░  █   ░
- ░ █ █ ▒
-▒██▒ ▒██▒
-▒▒ ░ ░▓ ░
-░░   ░▒ ░
- ░    ░
- ░    ░
-"];
-
-/// The O of the Bloody wordmark.
-const BLOODY_O: &[&str] = &[r"
- ▒█████
-▒██▒  ██▒
-▒██░  ██▒
-▒██   ██░
-░ ████▓▒░
-░ ▒░▒░▒░
-  ░ ▒ ▒░
-░ ░ ░ ▒
-    ░ ░
-"];
-
-/// The D of the Bloody wordmark.
-const BLOODY_D: &[&str] = &[r"
-▓█████▄
-▒██▀ ██▌
-░██   █▌
-░▓█▄   ▌
-░▒████▓
- ▒▒▓  ▒
- ░ ▒  ▒
- ░ ░  ░
-   ░
- ░
-"];
-
-/// The I of the Bloody wordmark.
-const BLOODY_I: &[&str] = &[r"
- ██▓
-▓██▒
-▒██▒
-░██░
-░██░
-░▓
- ▒ ░
- ▒ ░
- ░
-"];
-
-/// The U of the Bloody wordmark.
-const BLOODY_U: &[&str] = &[r"
- █    ██
- ██  ▓██▒
-▓██  ▒██░
-▓▓█  ░██░
-▒▒█████▓
-░▒▓▒ ▒ ▒
-░░▒░ ░ ░
- ░░░ ░ ░
-   ░
-"];
-
-/// The M of the Bloody wordmark.
-const BLOODY_M: &[&str] = &[r"
- ███▄ ▄███▓
-▓██▒▀█▀ ██▒
-▓██    ▓██░
-▒██    ▒██
-▒██▒   ░██▒
-░ ▒░   ░  ░
-░  ░      ░
-░      ░
-       ░
-"];
-
 /// The X of the Rebel wordmark.
 const REBEL_X: &[&str] = &[r"
  █████ █████
@@ -371,10 +214,6 @@ fn merge(parts: &[&str]) -> String {
 /// An ASCII art font.
 #[derive(Clone, Copy)]
 pub(crate) enum AsciiArt {
-    /// The Bloody font.
-    Bloody,
-    /// The Chiseled font.
-    Chiseled,
     /// The Rebel font.
     Rebel,
     /// The Fraktur font.
@@ -385,8 +224,6 @@ impl AsciiArt {
     /// The X of the wordmark.
     pub(crate) fn x(self) -> &'static [&'static str] {
         match self {
-            Self::Bloody => BLOODY_X,
-            Self::Chiseled => CHISELED_X,
             Self::Rebel => REBEL_X,
             Self::Fraktur => FRAKTUR_X,
         }
@@ -395,8 +232,6 @@ impl AsciiArt {
     /// The O of the wordmark.
     pub(crate) fn o(self) -> &'static [&'static str] {
         match self {
-            Self::Bloody => BLOODY_O,
-            Self::Chiseled => CHISELED_O,
             Self::Rebel => REBEL_O,
             Self::Fraktur => FRAKTUR_O,
         }
@@ -405,8 +240,6 @@ impl AsciiArt {
     /// The D of the wordmark.
     pub(crate) fn d(self) -> &'static [&'static str] {
         match self {
-            Self::Bloody => BLOODY_D,
-            Self::Chiseled => CHISELED_D,
             Self::Rebel => REBEL_D,
             Self::Fraktur => FRAKTUR_D,
         }
@@ -415,8 +248,6 @@ impl AsciiArt {
     /// The I of the wordmark.
     pub(crate) fn i(self) -> &'static [&'static str] {
         match self {
-            Self::Bloody => BLOODY_I,
-            Self::Chiseled => CHISELED_I,
             Self::Rebel => REBEL_I,
             Self::Fraktur => FRAKTUR_I,
         }
@@ -425,8 +256,6 @@ impl AsciiArt {
     /// The U of the wordmark.
     pub(crate) fn u(self) -> &'static [&'static str] {
         match self {
-            Self::Bloody => BLOODY_U,
-            Self::Chiseled => CHISELED_U,
             Self::Rebel => REBEL_U,
             Self::Fraktur => FRAKTUR_U,
         }
@@ -435,8 +264,6 @@ impl AsciiArt {
     /// The M of the wordmark.
     pub(crate) fn m(self) -> &'static [&'static str] {
         match self {
-            Self::Bloody => BLOODY_M,
-            Self::Chiseled => CHISELED_M,
             Self::Rebel => REBEL_M,
             Self::Fraktur => FRAKTUR_M,
         }
