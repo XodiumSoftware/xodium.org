@@ -119,7 +119,7 @@ impl Render for App {
                     .border_l(px(COLUMN_RULE))
                     .border_r(px(COLUMN_RULE))
                     .border_color(theme::RULE)
-                    .child(header(window, content_width))
+                    .child(header(window, cx, content_width))
                     .child(banded(hero(window, cx)))
                     .child(banded(subprojects(window, cx)))
                     .child(banded(footer(window, cx)))

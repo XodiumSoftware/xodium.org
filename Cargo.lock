@@ -4151,6 +4151,7 @@ dependencies = [
  "gpui_platform_web",
  "log",
  "web-sys",
+ "web-time",
 ]
 
 [[package]]

@@ -3,10 +3,12 @@
 use std::time::Duration;
 
 use gpui::{
-    Animation, AnimationExt, Div, IntoElement, ParentElement, Pixels, Styled, Window, div, font, px,
+    Animation, AnimationExt, App, Div, Entity, InteractiveElement, ParentElement, Pixels,
+    StatefulInteractiveElement, Styled, Task, Window, div, font, px,
 };
+use web_time::Instant;
 
-use crate::components::ui::ascii_art::{AsciiArt, MARK_COLUMNS, ascii_art};
+use crate::components::ui::ascii_art::{AsciiArt, MARK_COLUMNS, ascii_art, reveal_duration};
 
 use crate::app::is_mobile;
 
@@ -34,11 +36,34 @@ const TAGLINE_ENTER_HOLD: Duration = Duration::from_millis(700);
 /// How far the tagline slides from the left as it opens.
 const TAGLINE_ENTER_SLIDE: f32 = 12.0;
 
-/// How long the mark takes to cycle through every font.
-const MARK_SWAP_DURATION: Duration = Duration::from_secs(12);
+/// How long each font stays on screen.
+const FONT_HOLD: Duration = Duration::from_secs(3);
+
+/// How many fonts the mark cycles through.
+const FONT_COUNT: usize = 4;
 
 /// Tallest text-block height of the mark, in lines.
 const MARK_LINES: f32 = 12.0;
+
+/// Timing state for the mark's font cycle.
+struct MarkCycle {
+    /// Font currently shown.
+    font_index: usize,
+    /// Whether the pointer is over the mark.
+    hovered: bool,
+    /// When the current font started.
+    started: Instant,
+    /// Time spent paused during the current font.
+    paused: Duration,
+    /// When the current pause began.
+    paused_at: Option<Instant>,
+    /// Whether a swap timer is waiting.
+    timer_pending: bool,
+    /// Counter used to ignore timers from before a hover.
+    generation: u64,
+    /// The pending swap timer.
+    task: Option<Task<()>>,
+}
 
 /// Largest mark size that fits the band's content, and its character advance.
 fn mark_metrics(window: &Window, mobile: bool, content_width: Pixels) -> (Pixels, Pixels) {
@@ -58,40 +83,173 @@ fn mark_metrics(window: &Window, mobile: bool, content_width: Pixels) -> (Pixels
     (size, advance)
 }
 
-/// The mark, cycling through the fonts.
-fn mark(size: Pixels, line_height: Pixels) -> impl IntoElement {
-    div().with_animation(
-        "header-mark-font",
-        Animation::new(MARK_SWAP_DURATION).repeat().with_steps(4),
-        move |element, progress| {
-            let (font, font_index) = if progress < 0.25 {
-                (AsciiArt::Chiseled, 0)
-            } else if progress < 0.5 {
-                (AsciiArt::Bloody, 1)
-            } else if progress < 0.75 {
-                (AsciiArt::Rebel, 2)
-            } else {
-                (AsciiArt::Fraktur, 3)
-            };
-            let columns = u16::try_from(font.columns()).unwrap_or(u16::MAX);
-            let scale = (MARK_COLUMNS / f32::from(columns)).min(1.0);
+/// The font shown at a step in the cycle.
+fn font_at(index: usize) -> AsciiArt {
+    match index % FONT_COUNT {
+        0 => AsciiArt::Chiseled,
+        1 => AsciiArt::Bloody,
+        2 => AsciiArt::Rebel,
+        _ => AsciiArt::Fraktur,
+    }
+}
 
-            element.child(
-                ascii_art(font, font_index)
-                    .text_size(size * scale)
-                    .line_height(line_height * scale),
-            )
-        },
-    )
+/// Schedules the next font swap unless the mark is hovered.
+fn schedule_swap(window: &mut Window, cx: &mut App, cycle: &Entity<MarkCycle>) {
+    let remaining = {
+        let cycle = cycle.read(cx);
+        if cycle.hovered {
+            return;
+        }
+
+        let now = Instant::now();
+        let elapsed = now
+            .saturating_duration_since(cycle.started)
+            .saturating_sub(cycle.paused);
+        FONT_HOLD.saturating_sub(elapsed)
+    };
+
+    let generation = cycle.update(cx, |cycle, _| {
+        cycle.generation = cycle.generation.wrapping_add(1);
+        cycle.timer_pending = true;
+        cycle.generation
+    });
+
+    let task = window.spawn(cx, {
+        let cycle = cycle.clone();
+        async move |cx| {
+            cx.background_executor().timer(remaining).await;
+            cx.update(|_, cx| {
+                cycle.update(cx, |cycle, cx| {
+                    if cycle.generation != generation || cycle.hovered {
+                        return;
+                    }
+
+                    cycle.timer_pending = false;
+                    cycle.font_index = (cycle.font_index + 1) % FONT_COUNT;
+                    cycle.started = Instant::now();
+                    cycle.paused = Duration::ZERO;
+                    cycle.paused_at = None;
+                    cx.notify();
+                });
+            })
+            .ok();
+        }
+    });
+
+    cycle.update(cx, |cycle, _| cycle.task = Some(task));
+}
+
+/// The mark panel with its hover pause behavior.
+fn mark(
+    cycle: &Entity<MarkCycle>,
+    font: AsciiArt,
+    elapsed: Duration,
+    size: Pixels,
+    line_height: Pixels,
+    mark_width: Pixels,
+    mark_height: Pixels,
+) -> Div {
+    let columns = u16::try_from(font.columns()).unwrap_or(u16::MAX);
+    let scale = (MARK_COLUMNS / f32::from(columns)).min(1.0);
+
+    div()
+        .w(mark_width)
+        .h(mark_height)
+        .flex()
+        .flex_col()
+        .justify_center()
+        .items_start()
+        .text_size(size)
+        .line_height(line_height)
+        .text_color(theme::TERTIARY)
+        .whitespace_nowrap()
+        .flex_shrink_0()
+        .child(
+            ascii_art(font, elapsed)
+                .id("header-mark")
+                .on_hover({
+                    let cycle = cycle.clone();
+                    move |hovered, _, cx| {
+                        if cx.reduce_motion() {
+                            return;
+                        }
+
+                        let now = Instant::now();
+                        cycle.update(cx, |cycle, cx| {
+                            if cycle.hovered == *hovered {
+                                return;
+                            }
+
+                            cycle.hovered = *hovered;
+                            if *hovered {
+                                cycle.paused_at = Some(now);
+                                cycle.timer_pending = false;
+                                cycle.generation = cycle.generation.wrapping_add(1);
+                                cycle.task = None;
+                            } else if let Some(paused_at) = cycle.paused_at.take() {
+                                cycle.paused += now.saturating_duration_since(paused_at);
+                            }
+
+                            cx.notify();
+                        });
+                    }
+                })
+                .text_size(size * scale)
+                .line_height(line_height * scale),
+        )
 }
 
 /// The page's opening band: the XODIUM mark and its tagline.
-pub(crate) fn header(window: &mut Window, content_width: Pixels) -> Div {
+pub(crate) fn header(window: &mut Window, cx: &mut App, content_width: Pixels) -> Div {
     let mobile = is_mobile(window);
     let (size, advance) = mark_metrics(window, mobile, content_width);
     let line_height = size * 1.15;
     let mark_width = advance * MARK_COLUMNS;
     let mark_height = line_height * MARK_LINES;
+
+    let cycle = window.use_keyed_state("header-mark-cycle", cx, |_, _| MarkCycle {
+        font_index: 0,
+        hovered: false,
+        started: Instant::now(),
+        paused: Duration::ZERO,
+        paused_at: None,
+        timer_pending: false,
+        generation: 0,
+        task: None,
+    });
+
+    let reduced_motion = cx.reduce_motion();
+    let (font_index, hovered, elapsed, timer_pending) = if reduced_motion {
+        (0, false, reveal_duration(), false)
+    } else {
+        let cycle = cycle.read(cx);
+        let now = Instant::now();
+        let elapsed = match cycle.paused_at {
+            Some(paused_at) => paused_at
+                .saturating_duration_since(cycle.started)
+                .saturating_sub(cycle.paused),
+            None => now
+                .saturating_duration_since(cycle.started)
+                .saturating_sub(cycle.paused),
+        };
+        (
+            cycle.font_index,
+            cycle.hovered,
+            elapsed,
+            cycle.timer_pending,
+        )
+    };
+
+    if !reduced_motion {
+        if !hovered && !timer_pending {
+            schedule_swap(window, cx, &cycle);
+        }
+        if !hovered && elapsed < reveal_duration() {
+            window.request_animation_frame();
+        }
+    }
+
+    let font = font_at(font_index);
 
     let enter = TAGLINE_ENTER_HOLD + TAGLINE_ENTER_DURATION;
     let hold = TAGLINE_ENTER_HOLD.as_secs_f32() / enter.as_secs_f32();
@@ -103,21 +261,15 @@ pub(crate) fn header(window: &mut Window, content_width: Pixels) -> Div {
         band.flex_wrap().items_center().gap(px(BAND_GAP))
     };
 
-    band.child(
-        div()
-            .w(mark_width)
-            .h(mark_height)
-            .flex()
-            .flex_col()
-            .justify_center()
-            .items_start()
-            .text_size(size)
-            .line_height(line_height)
-            .text_color(theme::TERTIARY)
-            .whitespace_nowrap()
-            .flex_shrink_0()
-            .child(mark(size, line_height)),
-    )
+    band.child(mark(
+        &cycle,
+        font,
+        elapsed,
+        size,
+        line_height,
+        mark_width,
+        mark_height,
+    ))
     .child(
         div()
             .flex()

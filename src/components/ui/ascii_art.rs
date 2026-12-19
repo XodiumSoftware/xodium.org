@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use gpui::{Animation, AnimationExt, Div, ParentElement, Styled, div, px};
+use gpui::{Div, ParentElement, Styled, div, px};
 
 use crate::utils::ease_out_cubic;
 
@@ -17,6 +17,11 @@ const LETTER_ENTER_STAGGER: Duration = Duration::from_millis(100);
 
 /// How far a letter rises as it fades in.
 const LETTER_ENTER_LIFT: f32 = 5.0;
+
+/// How long the staggered letter reveal takes.
+pub(crate) fn reveal_duration() -> Duration {
+    LETTER_ENTER_DURATION + LETTER_ENTER_STAGGER * 5
+}
 
 /// The X of the Chiseled wordmark.
 const CHISELED_X: &[&str] = &[r"
@@ -458,7 +463,7 @@ impl AsciiArt {
 }
 
 /// The XODIUM lettering as an ASCII block.
-pub(crate) fn ascii_art(font: AsciiArt, font_index: usize) -> Div {
+pub(crate) fn ascii_art(font: AsciiArt, elapsed: Duration) -> Div {
     div().flex().children(
         font.letters()
             .into_iter()
@@ -466,22 +471,20 @@ pub(crate) fn ascii_art(font: AsciiArt, font_index: usize) -> Div {
             .map(|(index, letter)| {
                 let delay =
                     LETTER_ENTER_STAGGER.saturating_mul(u32::try_from(index).unwrap_or(u32::MAX));
-                let total = delay + LETTER_ENTER_DURATION;
-                let hold = delay.as_secs_f32() / total.as_secs_f32();
-                let id = format!("header-mark-letter-{font_index}-{index}");
+                let progress = if elapsed > delay {
+                    let fraction = elapsed.saturating_sub(delay).as_secs_f32()
+                        / LETTER_ENTER_DURATION.as_secs_f32();
+                    ease_out_cubic(fraction)
+                } else {
+                    0.0
+                };
 
-                div().flex_shrink_0().child(merge(letter)).with_animation(
-                    id,
-                    Animation::new(total).with_easing(move |progress| {
-                        ease_out_cubic((progress - hold) / (1.0 - hold))
-                    }),
-                    |letter, progress| {
-                        letter
-                            .relative()
-                            .top(px(LETTER_ENTER_LIFT * (1.0 - progress)))
-                            .opacity(progress)
-                    },
-                )
+                div()
+                    .flex_shrink_0()
+                    .child(merge(letter))
+                    .relative()
+                    .top(px(LETTER_ENTER_LIFT * (1.0 - progress)))
+                    .opacity(progress)
             }),
     )
 }
