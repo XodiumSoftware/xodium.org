@@ -179,6 +179,168 @@ X8888 X8888  88888   "*8%-
 :""888":~"888"     `888*"
     "~'    "~        ""#];
 
+/// The lowercase x of the Fraktur wordmark.
+const FRAKTUR_LOWER_X: &[&str] = &[r#"
+
+   uL   ..
+ .@88b  @88R
+'"Y888k/"*P
+   Y888L
+    8888
+    `888N
+ .u./"888&
+d888" Y888*"
+` "Y   Y"
+"#];
+
+/// The lowercase o of the Fraktur wordmark.
+const FRAKTUR_LOWER_O: &[&str] = &[r#"
+
+       u.
+ ...ue888b
+ 888R Y888r
+ 888R I888>
+ 888R I888>
+ 888R I888>
+u8888cJ888
+ "*888*P"
+   'Y"
+"#];
+
+/// The lowercase d of the Fraktur wordmark.
+const FRAKTUR_LOWER_D: &[&str] = &[r#"   ..
+ dF
+'88bu.
+'*88888bu
+  ^"*8888N
+ beWE "888L
+ 888E  888E
+ 888E  888E
+ 888E  888F
+.888N..888
+ `"888*""
+    """#];
+
+/// The lowercase i of the Fraktur wordmark.
+const FRAKTUR_LOWER_I: &[&str] = &[r#"   .
+  @88>
+  %8P
+   .
+ .@88u
+''888E`
+  888E
+  888E
+  888E
+  888&
+  R888"
+   """#];
+
+/// The lowercase u of the Fraktur wordmark.
+const FRAKTUR_LOWER_U: &[&str] = &[r#"
+
+   x.    .
+ .@88k  z88u
+~"8888 ^8888
+  8888  888R
+  8888  888R
+  8888  888R
+  8888 ,888B .
+ "8888Y 8888"
+  `Y"   'YP
+"#];
+
+/// The lowercase m of the Fraktur wordmark.
+const FRAKTUR_LOWER_M: &[&str] = &[r#"
+
+   ..    .     :
+ .888: x888  x888.
+~`8888~'888X`?888f`
+  X888  888X '888>
+  X888  888X '888>
+  X888  888X '888>
+  X888  888X '888>
+ "*88%""*88" '888!`
+   `~    "    `"`
+"#];
+
+/// The X of the Larry 3D wordmark.
+const LARRY_3D_X: &[&str] = &[r"
+ __   __
+/\ \ /\ \
+\ `\`\/'/'
+ `\/ > <
+    \/'/\`\
+    /\_\\ \_\
+    \/_/ \/_/
+
+
+"];
+
+/// The O of the Larry 3D wordmark.
+const LARRY_3D_O: &[&str] = &[r"
+ _____
+/\  __`\
+\ \ \/\ \
+ \ \ \ \ \
+  \ \ \_\ \
+   \ \_____\
+    \/_____/
+
+
+"];
+
+/// The D of the Larry 3D wordmark.
+const LARRY_3D_D: &[&str] = &[r"
+ ____
+/\  _`\
+\ \ \/\ \
+ \ \ \ \ \
+  \ \ \_\ \
+   \ \____/
+    \/___/
+
+
+"];
+
+/// The I of the Larry 3D wordmark.
+const LARRY_3D_I: &[&str] = &[r"
+ ______
+/\__  _\
+\/_/\ \/
+   \ \ \
+    \_\ \__
+    /\_____\
+    \/_____/
+
+
+"];
+
+/// The U of the Larry 3D wordmark.
+const LARRY_3D_U: &[&str] = &[r"
+ __  __
+/\ \/\ \
+\ \ \ \ \
+ \ \ \ \ \
+  \ \ \_\ \
+   \ \_____\
+    \/_____/
+
+
+"];
+
+/// The M of the Larry 3D wordmark.
+const LARRY_3D_M: &[&str] = &[r"
+
+ /'\_/`\
+/\      \
+\ \ \__\ \
+ \ \ \_/\ \
+  \ \_\\ \_\
+   \/_/ \/_/
+
+
+"];
+
 /// Layers ASCII art blocks, with later blocks winning on overlap.
 fn merge(parts: &[&str]) -> String {
     let mut lines: Vec<Vec<char>> = Vec::new();
@@ -218,6 +380,10 @@ pub(crate) enum AsciiArt {
     Rebel,
     /// The Fraktur font.
     Fraktur,
+    /// The lowercase Fraktur font.
+    FrakturLower,
+    /// The Larry 3D font.
+    Larry3d,
 }
 
 impl AsciiArt {
@@ -226,6 +392,8 @@ impl AsciiArt {
         match self {
             Self::Rebel => REBEL_X,
             Self::Fraktur => FRAKTUR_X,
+            Self::FrakturLower => FRAKTUR_LOWER_X,
+            Self::Larry3d => LARRY_3D_X,
         }
     }
 
@@ -234,6 +402,8 @@ impl AsciiArt {
         match self {
             Self::Rebel => REBEL_O,
             Self::Fraktur => FRAKTUR_O,
+            Self::FrakturLower => FRAKTUR_LOWER_O,
+            Self::Larry3d => LARRY_3D_O,
         }
     }
 
@@ -242,6 +412,8 @@ impl AsciiArt {
         match self {
             Self::Rebel => REBEL_D,
             Self::Fraktur => FRAKTUR_D,
+            Self::FrakturLower => FRAKTUR_LOWER_D,
+            Self::Larry3d => LARRY_3D_D,
         }
     }
 
@@ -250,6 +422,8 @@ impl AsciiArt {
         match self {
             Self::Rebel => REBEL_I,
             Self::Fraktur => FRAKTUR_I,
+            Self::FrakturLower => FRAKTUR_LOWER_I,
+            Self::Larry3d => LARRY_3D_I,
         }
     }
 
@@ -258,6 +432,8 @@ impl AsciiArt {
         match self {
             Self::Rebel => REBEL_U,
             Self::Fraktur => FRAKTUR_U,
+            Self::FrakturLower => FRAKTUR_LOWER_U,
+            Self::Larry3d => LARRY_3D_U,
         }
     }
 
@@ -266,6 +442,8 @@ impl AsciiArt {
         match self {
             Self::Rebel => REBEL_M,
             Self::Fraktur => FRAKTUR_M,
+            Self::FrakturLower => FRAKTUR_LOWER_M,
+            Self::Larry3d => LARRY_3D_M,
         }
     }
 

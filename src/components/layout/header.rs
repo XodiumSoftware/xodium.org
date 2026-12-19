@@ -40,7 +40,7 @@ const TAGLINE_ENTER_SLIDE: f32 = 12.0;
 const FONT_HOLD: Duration = Duration::from_secs(5);
 
 /// How many fonts the mark cycles through.
-const FONT_COUNT: usize = 2;
+const FONT_COUNT: usize = 4;
 
 /// Tallest text-block height of the mark, in lines.
 const MARK_LINES: f32 = 12.0;
@@ -87,6 +87,8 @@ fn mark_metrics(window: &Window, mobile: bool, content_width: Pixels) -> (Pixels
 fn font_at(index: usize) -> AsciiArt {
     match index % FONT_COUNT {
         0 => AsciiArt::Rebel,
+        1 => AsciiArt::FrakturLower,
+        2 => AsciiArt::Larry3d,
         _ => AsciiArt::Fraktur,
     }
 }
