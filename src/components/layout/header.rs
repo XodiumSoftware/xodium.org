@@ -2,9 +2,11 @@
 
 use std::time::Duration;
 
-use gpui::{Animation, AnimationExt, Div, ParentElement, Pixels, Styled, Window, div, font, px};
+use gpui::{
+    Animation, AnimationExt, Div, IntoElement, ParentElement, Pixels, Styled, Window, div, font, px,
+};
 
-use crate::components::ui::ascii_art::{MARK_COLUMNS, ascii_art};
+use crate::components::ui::ascii_art::{AsciiArt, MARK_COLUMNS, ascii_art};
 
 use crate::app::is_mobile;
 
@@ -32,8 +34,14 @@ const TAGLINE_ENTER_HOLD: Duration = Duration::from_millis(700);
 /// How far the tagline slides from the left as it opens.
 const TAGLINE_ENTER_SLIDE: f32 = 12.0;
 
-/// Largest mark size that fits the band's content, in pixels.
-fn mark_size(window: &Window, mobile: bool, content_width: Pixels) -> Pixels {
+/// How long the mark takes to cycle through every font.
+const MARK_SWAP_DURATION: Duration = Duration::from_secs(12);
+
+/// Tallest text-block height of the mark, in lines.
+const MARK_LINES: f32 = 12.0;
+
+/// Largest mark size that fits the band's content, and its character advance.
+fn mark_metrics(window: &Window, mobile: bool, content_width: Pixels) -> (Pixels, Pixels) {
     let cap = if mobile {
         MARK_SIZE * MOBILE_SCALE
     } else {
@@ -42,16 +50,48 @@ fn mark_size(window: &Window, mobile: bool, content_width: Pixels) -> Pixels {
 
     let available = content_width - px(2.0 * BAND_PADDING);
     let font_id = window.text_system().resolve_font(&font(theme::FONT_MONO));
-    let advance = window.text_system().layout_width(font_id, px(1.0), 'M');
-    let fit = available / (MARK_COLUMNS * advance);
+    let unit_advance = window.text_system().layout_width(font_id, px(1.0), 'M');
+    let fit = available / (MARK_COLUMNS * unit_advance);
+    let size = px(fit.clamp(0.0, cap));
+    let advance = window.text_system().layout_width(font_id, size, 'M');
 
-    px(fit.clamp(0.0, cap))
+    (size, advance)
+}
+
+/// The mark, cycling through the fonts.
+fn mark(size: Pixels, line_height: Pixels) -> impl IntoElement {
+    div().with_animation(
+        "header-mark-font",
+        Animation::new(MARK_SWAP_DURATION).repeat().with_steps(4),
+        move |element, progress| {
+            let (font, font_index) = if progress < 0.25 {
+                (AsciiArt::Chiseled, 0)
+            } else if progress < 0.5 {
+                (AsciiArt::Bloody, 1)
+            } else if progress < 0.75 {
+                (AsciiArt::Rebel, 2)
+            } else {
+                (AsciiArt::Fraktur, 3)
+            };
+            let columns = u16::try_from(font.columns()).unwrap_or(u16::MAX);
+            let scale = (MARK_COLUMNS / f32::from(columns)).min(1.0);
+
+            element.child(
+                ascii_art(font, font_index)
+                    .text_size(size * scale)
+                    .line_height(line_height * scale),
+            )
+        },
+    )
 }
 
 /// The page's opening band: the XODIUM mark and its tagline.
 pub(crate) fn header(window: &mut Window, content_width: Pixels) -> Div {
     let mobile = is_mobile(window);
-    let size = mark_size(window, mobile, content_width);
+    let (size, advance) = mark_metrics(window, mobile, content_width);
+    let line_height = size * 1.15;
+    let mark_width = advance * MARK_COLUMNS;
+    let mark_height = line_height * MARK_LINES;
 
     let enter = TAGLINE_ENTER_HOLD + TAGLINE_ENTER_DURATION;
     let hold = TAGLINE_ENTER_HOLD.as_secs_f32() / enter.as_secs_f32();
@@ -64,12 +104,19 @@ pub(crate) fn header(window: &mut Window, content_width: Pixels) -> Div {
     };
 
     band.child(
-        ascii_art()
+        div()
+            .w(mark_width)
+            .h(mark_height)
+            .flex()
+            .flex_col()
+            .justify_center()
+            .items_start()
             .text_size(size)
-            .line_height(size * 1.15)
+            .line_height(line_height)
             .text_color(theme::TERTIARY)
             .whitespace_nowrap()
-            .flex_shrink_0(),
+            .flex_shrink_0()
+            .child(mark(size, line_height)),
     )
     .child(
         div()
