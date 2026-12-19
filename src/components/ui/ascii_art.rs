@@ -10,10 +10,10 @@ use crate::utils::ease_out_cubic;
 pub(crate) const MARK_COLUMNS: f32 = 80.0;
 
 /// How long one letter takes to settle.
-const LETTER_ENTER_DURATION: Duration = Duration::from_millis(500);
+const LETTER_ENTER_DURATION: Duration = Duration::from_millis(900);
 
 /// Extra pause between neighbouring letters.
-const LETTER_ENTER_STAGGER: Duration = Duration::from_millis(100);
+const LETTER_ENTER_STAGGER: Duration = Duration::from_millis(180);
 
 /// How far a letter rises as it fades in.
 const LETTER_ENTER_LIFT: f32 = 5.0;

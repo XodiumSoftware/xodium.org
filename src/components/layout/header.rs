@@ -37,7 +37,7 @@ const TAGLINE_ENTER_HOLD: Duration = Duration::from_millis(700);
 const TAGLINE_ENTER_SLIDE: f32 = 12.0;
 
 /// How long each font stays on screen.
-const FONT_HOLD: Duration = Duration::from_secs(3);
+const FONT_HOLD: Duration = Duration::from_secs(5);
 
 /// How many fonts the mark cycles through.
 const FONT_COUNT: usize = 4;
