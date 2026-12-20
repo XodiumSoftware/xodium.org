@@ -46,6 +46,8 @@ mod components {
         pub(crate) mod hatch;
         /// Icons that tint on hover.
         pub(crate) mod icon;
+        /// Graduations along the page margins.
+        pub(crate) mod ruler;
 
         /// Inline SVG icons.
         pub(crate) mod icons {

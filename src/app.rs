@@ -11,6 +11,7 @@ use gpui::{
 use crate::components::layout::{
     footer::footer, header::header, hero::hero, subprojects::subprojects,
 };
+use crate::components::ui::ruler::ruler;
 use crate::theme;
 
 /// Time a wheel scroll takes to settle on its new offset.
@@ -105,6 +106,7 @@ impl Render for App {
                 this.target = clamp_offset(this.target - delta, max);
                 cx.notify();
             }))
+            .child(ruler(inset))
             .child(
                 div()
                     .id("page-column")
