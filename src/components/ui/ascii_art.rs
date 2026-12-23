@@ -1,8 +1,9 @@
 //! ASCII mark for the header band.
 
+use std::sync::LazyLock;
 use std::time::Duration;
 
-use gpui::{Div, ParentElement, Styled, div, px};
+use gpui::{Div, ParentElement, SharedString, Styled, div, px};
 
 use crate::motion::ease_out_cubic;
 
@@ -452,26 +453,73 @@ impl AsciiArt {
         [self.x(), self.o(), self.d(), self.i(), self.u(), self.m()]
     }
 
+    /// The font's position in the cached wordmarks.
+    fn index(self) -> usize {
+        match self {
+            Self::Rebel => 0,
+            Self::Fraktur => 1,
+            Self::FrakturLower => 2,
+            Self::Larry3d => 3,
+        }
+    }
+
+    /// The font's merged wordmark.
+    fn wordmark(self) -> &'static CachedWordmark {
+        &WORDMARKS[self.index()]
+    }
+
     /// The widest line of the font's wordmark, in columns.
     pub(crate) fn columns(self) -> usize {
-        self.letters()
-            .into_iter()
+        self.wordmark().columns
+    }
+}
+
+/// A font's merged wordmark and its widest line.
+struct CachedWordmark {
+    /// Merged letters, in reading order.
+    letters: [SharedString; 6],
+    /// Widest line of the merged wordmark, in columns.
+    columns: usize,
+}
+
+impl CachedWordmark {
+    /// Merges a font's letters and measures the widest line.
+    fn new(font: AsciiArt) -> Self {
+        let letters = font
+            .letters()
+            .map(|letter| SharedString::from(merge(letter)));
+        let columns = letters
+            .iter()
             .map(|letter| {
-                merge(letter)
+                letter
                     .split('\n')
                     .map(|line| line.chars().count())
                     .max()
                     .unwrap_or(0)
             })
-            .sum()
+            .sum();
+
+        Self { letters, columns }
     }
 }
+
+/// Merged wordmark lettering, cached per font.
+static WORDMARKS: LazyLock<[CachedWordmark; 4]> = LazyLock::new(|| {
+    [
+        AsciiArt::Rebel,
+        AsciiArt::Fraktur,
+        AsciiArt::FrakturLower,
+        AsciiArt::Larry3d,
+    ]
+    .map(CachedWordmark::new)
+});
 
 /// The XODIUM lettering as an ASCII block.
 pub(crate) fn ascii_art(font: AsciiArt, elapsed: Duration) -> Div {
     div().flex().children(
-        font.letters()
-            .into_iter()
+        font.wordmark()
+            .letters
+            .iter()
             .enumerate()
             .map(|(index, letter)| {
                 let delay =
@@ -486,7 +534,7 @@ pub(crate) fn ascii_art(font: AsciiArt, elapsed: Duration) -> Div {
 
                 div()
                     .flex_shrink_0()
-                    .child(merge(letter))
+                    .child(letter.clone())
                     .relative()
                     .top(px(LETTER_ENTER_LIFT * (1.0 - progress)))
                     .opacity(progress)

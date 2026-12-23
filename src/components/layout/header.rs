@@ -66,21 +66,62 @@ struct MarkCycle {
 }
 
 /// Largest mark size that fits the band's content, and its character advance.
-fn mark_metrics(window: &Window, mobile: bool, content_width: Pixels) -> (Pixels, Pixels) {
-    let cap = if mobile {
-        MARK_SIZE * MOBILE_SCALE
-    } else {
-        MARK_SIZE
-    };
+#[derive(Clone, Copy)]
+struct MarkMetrics {
+    /// Whether the metrics were measured for a narrow viewport.
+    mobile: bool,
+    /// Content width the metrics were measured for.
+    content_width: Pixels,
+    /// Mark font size.
+    size: Pixels,
+    /// Character advance at `size`.
+    advance: Pixels,
+}
 
-    let available = content_width - px(2.0 * BAND_PADDING);
-    let font_id = window.text_system().resolve_font(&font(theme::FONT_MONO));
-    let unit_advance = window.text_system().layout_width(font_id, px(1.0), 'M');
-    let fit = available / (MARK_COLUMNS * unit_advance);
-    let size = px(fit.clamp(0.0, cap));
-    let advance = window.text_system().layout_width(font_id, size, 'M');
+impl MarkMetrics {
+    /// Measures the mark for a content width.
+    fn measure(window: &Window, mobile: bool, content_width: Pixels) -> Self {
+        let cap = if mobile {
+            MARK_SIZE * MOBILE_SCALE
+        } else {
+            MARK_SIZE
+        };
 
-    (size, advance)
+        let available = content_width - px(2.0 * BAND_PADDING);
+        let font_id = window.text_system().resolve_font(&font(theme::FONT_MONO));
+        let unit_advance = window.text_system().layout_width(font_id, px(1.0), 'M');
+        let fit = available / (MARK_COLUMNS * unit_advance);
+        let size = px(fit.clamp(0.0, cap));
+        let advance = window.text_system().layout_width(font_id, size, 'M');
+
+        Self {
+            mobile,
+            content_width,
+            size,
+            advance,
+        }
+    }
+}
+
+/// Mark metrics for the current content width, measured when it changes.
+fn mark_metrics(
+    window: &mut Window,
+    cx: &mut App,
+    mobile: bool,
+    content_width: Pixels,
+) -> (Pixels, Pixels) {
+    let state = window.use_keyed_state("header-mark-metrics", cx, |window, _| {
+        MarkMetrics::measure(window, mobile, content_width)
+    });
+
+    let metrics = *state.read(cx);
+    if metrics.mobile == mobile && metrics.content_width == content_width {
+        return (metrics.size, metrics.advance);
+    }
+
+    let metrics = MarkMetrics::measure(window, mobile, content_width);
+    state.update(cx, |state, _| *state = metrics);
+    (metrics.size, metrics.advance)
 }
 
 /// The font shown at a step in the cycle.
@@ -202,7 +243,7 @@ fn mark(
 /// The page's opening band: the XODIUM mark and its tagline.
 pub(crate) fn header(window: &mut Window, cx: &mut App, content_width: Pixels) -> Div {
     let mobile = is_mobile(window);
-    let (size, advance) = mark_metrics(window, mobile, content_width);
+    let (size, advance) = mark_metrics(window, cx, mobile, content_width);
     let line_height = size * 1.15;
     let mark_width = advance * MARK_COLUMNS;
     let mark_height = line_height * MARK_LINES;
