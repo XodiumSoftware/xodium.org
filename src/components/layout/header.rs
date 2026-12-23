@@ -39,8 +39,13 @@ const TAGLINE_ENTER_SLIDE: f32 = 12.0;
 /// How long each font stays on screen.
 const FONT_HOLD: Duration = Duration::from_secs(5);
 
-/// How many fonts the mark cycles through.
-const FONT_COUNT: usize = 4;
+/// Fonts the mark cycles through, in order.
+const FONTS: [AsciiArt; 4] = [
+    AsciiArt::Rebel,
+    AsciiArt::FrakturLower,
+    AsciiArt::Larry3d,
+    AsciiArt::Fraktur,
+];
 
 /// Tallest text-block height of the mark, in lines.
 const MARK_LINES: f32 = 12.0;
@@ -126,12 +131,7 @@ fn mark_metrics(
 
 /// The font shown at a step in the cycle.
 fn font_at(index: usize) -> AsciiArt {
-    match index % FONT_COUNT {
-        0 => AsciiArt::Rebel,
-        1 => AsciiArt::FrakturLower,
-        2 => AsciiArt::Larry3d,
-        _ => AsciiArt::Fraktur,
-    }
+    FONTS[index % FONTS.len()]
 }
 
 /// Schedules the next font swap unless the mark is hovered.
@@ -166,7 +166,7 @@ fn schedule_swap(window: &mut Window, cx: &mut App, cycle: &Entity<MarkCycle>) {
                     }
 
                     cycle.timer_pending = false;
-                    cycle.font_index = (cycle.font_index + 1) % FONT_COUNT;
+                    cycle.font_index = (cycle.font_index + 1) % FONTS.len();
                     cycle.started = Instant::now();
                     cycle.paused = Duration::ZERO;
                     cycle.paused_at = None;
