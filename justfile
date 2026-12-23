@@ -30,6 +30,9 @@ clean:
 deps-check:
     cargo machete
 
+deps-audit:
+    cargo deny check
+
 [unix]
 size: build
     ls -l {{ _wasm }}

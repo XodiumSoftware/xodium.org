@@ -93,10 +93,11 @@ trunk serve --release --port 3000
 The same flows are available through `just`:
 
 ```bash
-just build     # trunk build --release
-just serve     # debug dev server
-just validate  # lint, fmt, deps, rustdoc and release build
-just size      # release build, then print the WASM size
+just build      # trunk build --release
+just serve      # debug dev server
+just validate   # lint, fmt, deps, rustdoc and release build
+just deps-audit # cargo-deny license, advisory, ban and source checks
+just size       # release build, then print the WASM size
 ```
 
 ## Deployment
@@ -153,6 +154,7 @@ xodium.org/
 ├── Trunk.toml            # Trunk configuration
 ├── .cargo/config.toml    # Default target, threading rustflags, build-std
 ├── rust-toolchain.toml   # Pinned nightly with rust-src
+├── deny.toml             # cargo-deny license and advisory policy
 └── Cargo.toml            # Rust dependencies and release profile
 ```
 

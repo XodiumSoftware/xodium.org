@@ -67,7 +67,8 @@ cargo clippy --all-targets --all-features -- -W clippy::pedantic -D warnings
 `cargo check` / `cargo clippy` checks the web target.
 
 These also exist as `just` recipes (`just lint`, `just fmt-check`, `just deps-check`,
-`just doc`, `just build`, `just serve`, `just size`, `just validate`); see `just --list`.
+`just deps-audit`, `just doc`, `just build`, `just serve`, `just size`,
+`just validate`); see `just --list`.
 
 ## Architecture Overview
 
@@ -160,6 +161,7 @@ Trunk.toml                     # Trunk config, incl. COOP/COEP headers
 .cargo/config.toml             # Default target, threading rustflags, build-std
 rust-toolchain.toml            # Pinned nightly with rust-src
 justfile                       # Task runner
+deny.toml                      # cargo-deny license and advisory policy
 
 assets/                        # Non-code media
 ├── fonts/                     # Lilex faces, embedded with include_bytes!
@@ -354,7 +356,7 @@ belong in the commit message.
 
 GitHub Actions workflows in `.github/workflows/`:
 
-- **general.yml** — Lint (clippy + fmt + rustdoc + cargo-machete), Trunk build
+- **general.yml** — Lint (clippy + fmt + rustdoc + cargo-machete + cargo-deny), Trunk build
   (reports the release WASM size), deploy to Cloudflare Pages (pushes to
   `main`/`dev` and manual dispatches only)
 - **enforce_pr_title.yml** — Validates PR titles follow conventional commits
