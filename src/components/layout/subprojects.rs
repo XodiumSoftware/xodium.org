@@ -6,7 +6,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, Window, div, px,
 };
 
-use crate::components::ui::effect::{Effect, HoverRegion, HoverTint};
+use crate::components::ui::effect::{HoverEffect, HoverRegion, HoverTint, spotlight};
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
 
 use crate::app::is_mobile;
@@ -113,13 +113,13 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
             return card.child(title_row(arrow)).child(desc).into_any_element();
         }
 
-        let hover: HoverRegion = Effect::new(Effect::Hover {
+        let hover: HoverRegion = HoverEffect {
             id: format!("subproject-{index}").into(),
             region: card,
             pointer: Some(CursorStyle::PointingHand),
             border: HoverTint::none(),
             background: HoverTint::new(gpui::transparent_black(), theme::HOVER_FILL),
-        })
+        }
         .build_region(window, cx);
 
         let arrow = arrow_ne_right(id.clone())
@@ -140,13 +140,7 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
             .region
             .bg(hover.background)
             .overflow_hidden()
-            .child(
-                Effect::new(Effect::Spotlight {
-                    pointer: hover.pointer,
-                    hovered: hover.hovered,
-                })
-                .build(),
-            )
+            .child(spotlight(hover.pointer, hover.hovered))
             .child(title_row(arrow))
             .child(desc)
             .into_any_element()

@@ -74,146 +74,31 @@ pub(crate) struct HoverRegion {
     pub(crate) region: Stateful<Div>,
 }
 
-/// An effect applied to a region or a tile.
-pub(crate) enum Effect {
-    /// Glow that follows the pointer inside a hovered region.
-    Spotlight {
-        /// Pointer position within the region, in window coordinates.
-        pointer: Option<Point<Pixels>>,
-        /// Whether the region is currently hovered.
-        hovered: bool,
-    },
-    /// Fades a cell in and lifts it into place once, keyed by `kind` and position.
-    TileEnter {
-        /// Effect family the animation is keyed under.
-        kind: &'static str,
-        /// Position of the item within its group.
-        index: usize,
-        /// Cell the entrance is applied to.
-        cell: Div,
-    },
-    /// Eased border and background colour driven by hover state.
-    Hover {
-        /// Element id the hover state is keyed to.
-        id: ElementId,
-        /// The region the handlers are attached to.
-        region: Stateful<Div>,
-        /// Cursor to show while over the region.
-        pointer: Option<CursorStyle>,
-        /// Eased border colour.
-        border: HoverTint,
-        /// Eased background colour.
-        background: HoverTint,
-    },
+/// Eased border and background colour driven by hover state.
+pub(crate) struct HoverEffect {
+    /// Element id the hover state is keyed to.
+    pub(crate) id: ElementId,
+    /// The region the handlers are attached to.
+    pub(crate) region: Stateful<Div>,
+    /// Cursor to show while over the region.
+    pub(crate) pointer: Option<CursorStyle>,
+    /// Eased border colour.
+    pub(crate) border: HoverTint,
+    /// Eased background colour.
+    pub(crate) background: HoverTint,
 }
 
-impl Effect {
-    /// Starts an effect.
-    pub(crate) fn new(effect: Self) -> Self {
-        effect
-    }
-
-    /// Builds the effect's element.
-    ///
-    /// The spotlight paints on a canvas; the tile entrance hands its timing to
-    /// GPUI's animation element, which asks for the frames it needs.
-    pub(crate) fn build(self) -> AnyElement {
-        match self {
-            Self::Spotlight { pointer, hovered } => {
-                Self::spotlight(pointer, hovered).into_any_element()
-            }
-            Self::TileEnter { kind, index, cell } => Self::tile_enter(kind, index, cell),
-            Self::Hover { .. } => {
-                unreachable!("Hover effects build through build_region");
-            }
-        }
-    }
-
-    /// Wires hover state onto `region` and samples the colours it eases toward.
-    ///
-    /// The returned colours are sampled for this frame; the caller decides what to
-    /// paint them on, so a surface can tint its border, its fill, both, or neither.
-    /// `hovered` is passed on so nested content can share the same flag.
+impl HoverEffect {
+    /// Wires hover state onto the region and samples the colours it eases toward.
     pub(crate) fn build_region(self, window: &mut Window, cx: &mut App) -> HoverRegion {
-        match self {
-            Self::Hover {
-                id,
-                region,
-                pointer,
-                border,
-                background,
-            } => Self::hover(id, region, pointer, border, background, window, cx),
-            _ => unreachable!("build_region is only defined for Hover effects"),
-        }
-    }
+        let Self {
+            id,
+            region,
+            pointer,
+            border,
+            background,
+        } = self;
 
-    /// The glow layer, stacked under a region's content.
-    ///
-    /// `pointer` is relative to the region the browser reported, which is the same
-    /// space the layer paints in. Nothing is painted when the region is not hovered.
-    fn spotlight(pointer: Option<Point<Pixels>>, hovered: bool) -> Div {
-        div().absolute().top_0().left_0().size_full().child(
-            canvas(
-                |bounds, _, _| bounds,
-                move |_, _, window: &mut Window, cx| {
-                    if !hovered || cx.reduce_motion() {
-                        return;
-                    }
-                    let Some(pointer) = pointer else {
-                        return;
-                    };
-
-                    let step = 160.0 / 24.0;
-                    let ring_alpha = 0.14 / 24.0;
-
-                    for ring in (1..=24u8).rev() {
-                        let radius = step * f32::from(ring);
-                        let color = Hsla {
-                            a: ring_alpha,
-                            ..theme::SECONDARY.into()
-                        };
-                        let ring_bounds = Bounds {
-                            origin: point(pointer.x - px(radius), pointer.y - px(radius)),
-                            size: size(px(radius * 2.0), px(radius * 2.0)),
-                        };
-                        window.paint_quad(fill(ring_bounds, color).corner_radii(px(radius)));
-                    }
-                },
-            )
-            .size_full(),
-        )
-    }
-
-    /// Fades `cell` in and lifts it into place, keyed by `kind` and its position.
-    fn tile_enter(kind: &'static str, index: usize, cell: Div) -> AnyElement {
-        let delay = TILE_ENTER_HOLD
-            + TILE_ENTER_STAGGER.saturating_mul(u32::try_from(index).unwrap_or(u32::MAX));
-        let total = delay + TILE_ENTER_DURATION;
-        let hold = delay.as_secs_f32() / total.as_secs_f32();
-
-        cell.with_animation(
-            (ElementId::from(kind), format!("tile-{index}")),
-            Animation::new(total)
-                .with_easing(move |progress| ease_out_cubic((progress - hold) / (1.0 - hold))),
-            |cell, progress| {
-                cell.relative()
-                    .top(px(TILE_ENTER_LIFT) * (1.0 - progress))
-                    .opacity(progress)
-            },
-        )
-        .into_any_element()
-    }
-
-    /// Wires hover state onto `region` and samples the colours it eases toward.
-    fn hover(
-        id: ElementId,
-        region: Stateful<Div>,
-        pointer: Option<CursorStyle>,
-        border: HoverTint,
-        background: HoverTint,
-        window: &mut Window,
-        cx: &mut App,
-    ) -> HoverRegion {
         let hovered = window.use_keyed_state(
             ElementId::NamedChild(id.clone().into(), "hovered".into()),
             cx,
@@ -269,4 +154,64 @@ impl Effect {
             region,
         }
     }
+}
+
+/// The glow layer that follows the pointer inside a hovered region.
+pub(crate) fn spotlight(pointer: Option<Point<Pixels>>, hovered: bool) -> AnyElement {
+    div()
+        .absolute()
+        .top_0()
+        .left_0()
+        .size_full()
+        .child(
+            canvas(
+                |bounds, _, _| bounds,
+                move |_, _, window: &mut Window, cx| {
+                    if !hovered || cx.reduce_motion() {
+                        return;
+                    }
+                    let Some(pointer) = pointer else {
+                        return;
+                    };
+
+                    let step = 160.0 / 24.0;
+                    let ring_alpha = 0.14 / 24.0;
+
+                    for ring in (1..=24u8).rev() {
+                        let radius = step * f32::from(ring);
+                        let color = Hsla {
+                            a: ring_alpha,
+                            ..theme::SECONDARY.into()
+                        };
+                        let ring_bounds = Bounds {
+                            origin: point(pointer.x - px(radius), pointer.y - px(radius)),
+                            size: size(px(radius * 2.0), px(radius * 2.0)),
+                        };
+                        window.paint_quad(fill(ring_bounds, color).corner_radii(px(radius)));
+                    }
+                },
+            )
+            .size_full(),
+        )
+        .into_any_element()
+}
+
+/// Fades a cell in and lifts it into place once, keyed by `kind` and its position.
+pub(crate) fn tile_enter(kind: &'static str, index: usize, cell: Div) -> AnyElement {
+    let delay = TILE_ENTER_HOLD
+        + TILE_ENTER_STAGGER.saturating_mul(u32::try_from(index).unwrap_or(u32::MAX));
+    let total = delay + TILE_ENTER_DURATION;
+    let hold = delay.as_secs_f32() / total.as_secs_f32();
+
+    cell.with_animation(
+        (ElementId::from(kind), format!("tile-{index}")),
+        Animation::new(total)
+            .with_easing(move |progress| ease_out_cubic((progress - hold) / (1.0 - hold))),
+        |cell, progress| {
+            cell.relative()
+                .top(px(TILE_ENTER_LIFT) * (1.0 - progress))
+                .opacity(progress)
+        },
+    )
+    .into_any_element()
 }

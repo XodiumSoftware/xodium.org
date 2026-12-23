@@ -6,7 +6,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, Window, div, px,
 };
 
-use crate::components::ui::effect::{Effect, HoverTint};
+use crate::components::ui::effect::{HoverEffect, HoverTint, spotlight, tile_enter};
 use crate::components::ui::hatch::Hatch;
 use crate::components::ui::icon::Icon;
 use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
@@ -251,13 +251,13 @@ fn half(
         (HoverTint::none(), HoverTint::none())
     };
 
-    let hover = Effect::new(Effect::Hover {
+    let hover = HoverEffect {
         id: format!("hero-half-{}", header.title).into(),
         region,
         pointer,
         border,
         background,
-    })
+    }
     .build_region(window, cx);
 
     hover
@@ -267,13 +267,7 @@ fn half(
         .bg(hover.background)
         .overflow_hidden()
         .child(hatch)
-        .child(
-            Effect::new(Effect::Spotlight {
-                pointer: hover.pointer,
-                hovered: hover.hovered,
-            })
-            .build(),
-        )
+        .child(spotlight(hover.pointer, hover.hovered))
         .child(header_row(
             header,
             links.then_some(hover.hovered),
@@ -283,7 +277,7 @@ fn half(
         .child(body)
 }
 
-/// The tile area of one half.
+/// The heading row of one half.
 fn header_row(
     header: &HalfHeader,
     hovered: Option<bool>,
@@ -358,11 +352,6 @@ fn header_row(
         )
 }
 
-/// A hero tile, fading and rising into place as the band opens.
-fn tile_cell(kind: &'static str, index: usize, cell: Div) -> AnyElement {
-    Effect::new(Effect::TileEnter { kind, index, cell }).build()
-}
-
 /// The tile area of one half.
 fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
     let cells: Vec<AnyElement> = match tiles {
@@ -370,7 +359,7 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
             .iter()
             .enumerate()
             .map(|(index, feature)| {
-                tile_cell(
+                tile_enter(
                     "hero-features",
                     index,
                     round_tile(
@@ -408,7 +397,7 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
         TileKind::Reserved(count) => (0..*count)
             .map(|index| {
                 let (title, body) = RESERVED_PLACEHOLDER;
-                tile_cell(
+                tile_enter(
                     "hero-reserved",
                     index,
                     round_tile(

@@ -5,7 +5,7 @@ use gpui::{
     StatefulInteractiveElement, Styled, Window, div, px,
 };
 
-use crate::components::ui::effect::{Effect, HoverRegion, HoverTint};
+use crate::components::ui::effect::{HoverEffect, HoverRegion, HoverTint};
 use crate::components::ui::icon::Icon;
 use crate::components::ui::icons::{buy_me_a_coffee::buy_me_a_coffee, github::github};
 use crate::utils::eased_hover_color;
@@ -124,13 +124,13 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                     .into_any_element();
             }
 
-            let hover = Effect::new(Effect::Hover {
+            let hover = HoverEffect {
                 id: format!("footer-link-{}", link.label).into(),
                 region: row,
                 pointer: Some(CursorStyle::PointingHand),
                 border: HoverTint::none(),
                 background: HoverTint::none(),
-            })
+            }
             .build_region(window, cx);
 
             let color = eased_hover_color(
@@ -168,13 +168,13 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                     .into_any_element();
             }
 
-            let hover: HoverRegion = Effect::new(Effect::Hover {
+            let hover: HoverRegion = HoverEffect {
                 id: format!("footer-icon-{index}").into(),
                 region: row,
                 pointer: Some(CursorStyle::PointingHand),
                 border: HoverTint::none(),
                 background: HoverTint::none(),
-            })
+            }
             .build_region(window, cx);
 
             let icon = (link.icon)()
