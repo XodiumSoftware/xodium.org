@@ -6,14 +6,16 @@
 - [Build from Source](#build-from-source)
 - [Development](#development)
 - [Deployment](#deployment)
+- [Project Structure](#project-structure)
 - [Troubleshooting](#troubleshooting)
 
 ---
 
 ## Prerequisites
 
-- [Rust](https://rustup.rs/) (nightly — required by `wasm_thread`; the `rust-src` component is needed to rebuild the wasm standard library with atomics)
+- [Rust](https://rustup.rs/) (nightly, pinned in `rust-toolchain.toml` — required by `wasm_thread`; the file also requests the `rust-src` component and the `wasm32-unknown-unknown` target)
 - [Trunk](https://trunkrs.dev/) — WASM web app bundler
+- [just](https://github.com/casey/just) (optional — the task runner used below)
 
 ### Install Trunk
 
@@ -42,7 +44,11 @@ Build the website for production deployment.
 
 3. The output is in `dist/` directory, ready for deployment
 
-The first build recompiles the wasm standard library with atomics and shared memory (`-Zbuild-std`), so it takes noticeably longer than a plain wasm build. Trunk and the deployed `_headers` both send COOP/COEP; the app needs that cross-origin isolation to create its shared wasm memory, and fails to start without it.
+The first build downloads the toolchain pinned in `rust-toolchain.toml` and
+recompiles the wasm standard library with atomics and shared memory
+(`-Zbuild-std`), so it takes noticeably longer than a plain wasm build. Trunk and
+the deployed `_headers` both send COOP/COEP; the app needs that cross-origin
+isolation to create its shared wasm memory, and fails to start without it.
 
 ## Development
 
@@ -51,10 +57,15 @@ Run a local development server with hot-reload.
 ### Start Dev Server
 
 ```bash
-trunk serve
+# Release build; this is the honest local preview
+trunk serve --release
 ```
 
 The site will be available at `http://localhost:8080` (or another port if 8080 is in use).
+
+A bare `trunk serve` builds a debug binary that is roughly an order of magnitude
+larger and can make the page appear to hang while it loads. Use it only for quick
+iteration, not for judging load time or bundle size.
 
 ### Live Reload
 
@@ -69,14 +80,23 @@ headers the renderer needs, so use the dev server rather than opening
 ### Build Commands
 
 ```bash
-# Development build
-trunk build
-
 # Release build (optimized)
 trunk build --release
 
-# Serve with specific port
-trunk serve --port 3000
+# Debug build (fast, much larger)
+trunk build
+
+# Serve with a specific port
+trunk serve --release --port 3000
+```
+
+The same flows are available through `just`:
+
+```bash
+just build     # trunk build --release
+just serve     # debug dev server
+just validate  # lint, fmt, deps, rustdoc and release build
+just size      # release build, then print the WASM size
 ```
 
 ## Deployment
@@ -85,7 +105,7 @@ The site is automatically deployed to Cloudflare Pages via GitHub Actions.
 
 ### Automatic Deployment
 
-On every push to `main`:
+On every push to `main` or `dev`, and on manual workflow dispatches:
 
 1. GitHub Actions builds the site with `trunk build --release`
 2. The `dist/` directory is deployed to Cloudflare Pages
@@ -120,17 +140,20 @@ For GitHub Actions deployment, set these secrets:
 ```
 xodium.org/
 ├── src/
-│   ├── main.rs           # Web entry point
-│   ├── app.rs            # Root view
+│   ├── main.rs           # Web entry point, declares the module tree
+│   ├── app.rs            # Root view: page column, scroll easing, mobile breakpoint
+│   ├── theme.rs          # Palette and font tokens
+│   ├── utils.rs          # Easing and eased hover colour transitions
 │   └── components/
-│       ├── layout/       # Header, Hero, Subprojects, Footer
-│       └── ui/           # ascii_art, spotlight, icons/
+│       ├── layout/       # header, hero, subprojects, footer
+│       └── ui/           # ascii_art, effect, hatch, icon, ruler, icons/
 ├── assets/               # Media: fonts/ embedded, static/ copied to dist
 ├── index.html            # Trunk entry template
 ├── justfile              # Task runner
 ├── Trunk.toml            # Trunk configuration
-├── .cargo/config.toml    # Default build target
-└── Cargo.toml            # Rust dependencies
+├── .cargo/config.toml    # Default target, threading rustflags, build-std
+├── rust-toolchain.toml   # Pinned nightly with rust-src
+└── Cargo.toml            # Rust dependencies and release profile
 ```
 
 ## Troubleshooting
@@ -142,12 +165,11 @@ xodium.org/
 
 ### Build fails with WASM errors
 
-- Install the wasm32 target on the nightly toolchain:
-    ```bash
-    rustup target add wasm32-unknown-unknown --toolchain nightly
-    ```
-- `#![feature]` errors mean the stable toolchain is active; the repo pins nightly
-  via `rust-toolchain.toml`
+- Install the wasm target from the repository root, so rustup uses the pinned
+  toolchain and its `rust-src` component: `rustup target add wasm32-unknown-unknown`.
+- `#![feature]` errors mean the stable toolchain is active; the repo pins a dated
+  nightly via `rust-toolchain.toml`. Run `rustup show` in the repository root to
+  confirm which toolchain resolves.
 
 ### Blank canvas
 
@@ -170,12 +192,19 @@ The release profile is already optimized for size:
 - `opt-level = "s"` — optimize for size, keeping GPUI's per-frame work reasonable
 - `lto = true` — link-time optimization
 - `codegen-units = 1` — slower but better optimization
-- `strip = true` — remove debug symbols
+
+`strip = true` is deliberately **not** set: it removes the `target_features`
+section, which makes `wasm-bindgen` and `wasm-opt` blind to the enabled Wasm
+features. Size reduction comes from `wasm-opt` instead: `index.html` sets
+`data-wasm-opt="z"`, so Trunk runs Binaryen `wasm-opt -Oz` over the
+`wasm-bindgen` output. Trunk fetches Binaryen itself; no local install is needed.
 
 `panic = "abort"` is deliberately not set: a panic would then kill the WASM
 instance with no console trace.
 
-If size is still an issue, check for large dependencies in `Cargo.toml`.
+CI reports the release WASM size in the build log and the step summary. Locally,
+`just size` builds for release and prints the uncompressed WASM size. If size is
+still an issue, check for large dependencies in `Cargo.toml`.
 
 ---
 

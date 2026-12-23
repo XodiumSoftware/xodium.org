@@ -7,7 +7,7 @@
 - **Framework:** GPUI (Zed's GPU-accelerated Rust UI framework), web backend
 - **Build Tool:** Trunk
 - **Language:** Rust (Edition 2024)
-- **Toolchain:** nightly — required by `wasm_thread`
+- **Toolchain:** nightly (pinned in `rust-toolchain.toml`) — required by `wasm_thread`
 - **Target:** WebAssembly (`wasm32-unknown-unknown`)
 - **Deployment:** Cloudflare Pages
 
@@ -15,22 +15,22 @@
 
 | Category       | Technology                | Purpose                          |
 | -------------- | ------------------------- | -------------------------------- |
-| **Framework**  | GPUI                      | Elements, layout, `App`/`Window` |
-| **Backend**    | `gpui_web` (web)          | Binds GPUI to the browser        |
-| **Renderer**   | WebGPU, WebGL fallback    | Canvas painting                  |
-| **Build Tool** | Trunk                     | WASM bundler + dev server        |
-| **Docs**       | rustdoc (via `cargo doc`) | API documentation                |
+| **Framework**  | GPUI                           | Elements, layout, `App`/`Window` |
+| **Backend**    | `gpui_platform_web` (web)      | Binds GPUI to the browser        |
+| **Renderer**   | WebGPU, WebGL fallback         | Canvas painting                  |
+| **Build Tool** | Trunk                          | WASM bundler + dev server        |
+| **Docs**       | rustdoc (via `cargo doc`)      | API documentation                |
 
 ### GPUI Resources
 
 - **Site**: https://gpui.rs/
-- **Book / examples**: https://github.com/zed-industries/zed/tree/main/crates/gpui
-- **Web example**: `crates/gpui_web/examples/hello_web`
+- **Book / examples**: https://github.com/zed-industries/gpui/tree/main/crates/gpui
+- **Web example**: `crates/gpui_platform_web/examples/hello_web`
 
-GPUI ships on crates.io as the `gpui-pre` snapshot crates. `gpui-pre-web` pins the
-rest of the family to its own exact version, so keep the direct `gpui` and
-`gpui_web` dependencies on the same version and bump both together or the graph
-will not resolve.
+GPUI is published from `zed-industries/gpui` as the `gpui` and
+`gpui_platform_web` crates. The platform crate pins the rest of the family to its
+own exact version, so keep the direct `gpui` and `gpui_platform_web` dependencies
+on the same version and bump both together or the graph will not resolve.
 
 ### Trunk Resources
 
@@ -40,8 +40,9 @@ will not resolve.
 ## Quick Commands
 
 ```bash
-# Serve locally
-trunk serve
+# Serve locally (release build; a bare `trunk serve` builds a debug binary
+# roughly an order of magnitude larger)
+trunk serve --release
 
 # Build for release (output: dist/)
 trunk build --release
@@ -82,8 +83,10 @@ There is no `lib.rs` and no `mod.rs`. The crate is a binary, so `main.rs` owns
 
 ### Page Layout (`App` view)
 
-The page is one flat column of bands painted on the sheet background. In reading
-order: `header` → `hero` → `subprojects` → `footer`.
+The page is one flat column of bands painted on the sheet background, between the
+margin rules. In reading order: `header` → `hero` → `subprojects` → `footer`.
+`ruler` paints graduations into the gutters. Below `MOBILE_BREAKPOINT` (768px) the
+header and footer scale down, and the hero and subprojects stack.
 
 ### Component Organization
 
@@ -100,57 +103,67 @@ Components are grouped by function in `src/components/`:
 
 #### UI Primitives (`src/components/ui/`)
 
-| Item        | File           | Purpose                                 |
-| ----------- | -------------- | --------------------------------------- |
-| `ascii_art` | `ascii_art.rs` | XODIUM ASCII glyph mark                 |
-| `hatch`     | `hatch.rs`     | Dotted and diagonal fills behind a half |
+| Item        | File           | Purpose                                        |
+| ----------- | -------------- | ---------------------------------------------- |
+| `ascii_art` | `ascii_art.rs` | XODIUM ASCII mark and its font set             |
+| `effect`    | `effect.rs`    | Spotlight, tile entrance and eased hover layers |
+| `hatch`     | `hatch.rs`     | Dotted and diagonal fills behind a half        |
+| `icon`      | `icon.rs`      | Icon wrapper with eased hover colour           |
+| `ruler`     | `ruler.rs`     | Graduations along the page margins             |
 
 #### UI Icons (`src/components/ui/icons/`)
 
-Each icon is a function `fn(f32) -> gpui::Svg` that feeds a raw SVG payload to
-`Svg::data`. The payload is the upstream `<svg>` markup verbatim, so the artwork
-is preserved byte-for-byte.
+Each icon is a function `fn() -> Icon` that wraps a raw SVG payload; the
+`arrow_ne_right` arrow takes an element id because it can appear more than once on
+the page. `Icon::new` feeds the payload to `Svg::data`, so the artwork is preserved
+byte-for-byte.
 
 | Function          | File                 | Purpose                             |
 | ----------------- | -------------------- | ----------------------------------- |
-| `arrow_ne_right`  | `arrow_ne_right.rs`  | Up-right arrow for the subprojects  |
-| `arrow_right`     | `arrow_right.rs`     | Right arrow for the call-to-action  |
-| `branch`          | `branch.rs`          | "Open source" feature glyph         |
+| `arrow_ne_right`  | `arrow_ne_right.rs`  | Up-right arrow, takes an id         |
+| `arrow_right`     | `arrow_right.rs`     | Rightward arrow                     |
+| `branch`          | `branch.rs`          | Branch glyph                        |
 | `buy_me_a_coffee` | `buy_me_a_coffee.rs` | Buy Me a Coffee cup                 |
 | `cadiotheka`      | `cadiotheka.rs`      | Cadiotheka mark                     |
-| `creators`        | `creators.rs`        | "Built for creators" feature glyph  |
-| `ghost`           | `ghost.rs`           | Ghost for the placeholder cards     |
+| `creators`        | `creators.rs`        | Users glyph                         |
+| `ghost`           | `ghost.rs`           | Ghost glyph                         |
 | `github`          | `github.rs`          | GitHub Octocat                      |
-| `history`         | `history.rs`         | "Versioned parts" feature glyph     |
-| `hub`             | `hub.rs`             | "One hub" feature glyph             |
-| `inspect`         | `inspect.rs`         | "Inspect before you download" glyph |
-| `speed`           | `speed.rs`           | "Fast by design" feature glyph      |
+| `history`         | `history.rs`         | History glyph                       |
+| `hub`             | `hub.rs`             | Grid glyph                          |
+| `inspect`         | `inspect.rs`         | Package glyph                       |
+| `speed`           | `speed.rs`           | Bolt glyph                          |
 
 ### Project Structure
 
 ```
 src/
 ├── main.rs                    # Web entry, declares the whole module tree
-├── app.rs                     # Root view
-├── theme.rs                   # Palette tokens
-├── components/
-│   ├── layout/                # Bands, stacked top to bottom
-│   │   ├── header.rs
-│   │   ├── hero.rs
-│   │   ├── subprojects.rs
-│   │   └── footer.rs
-│   └── ui/
-│       ├── ascii_art.rs
-│       ├── hatch.rs
-│       └── icons/
-│           └── ...          # One SVG payload per file
+├── app.rs                     # Root view: page column, scroll easing, mobile breakpoint
+├── theme.rs                   # Palette and font tokens
+├── utils.rs                   # Easing and eased hover colour transitions
+└── components/
+    ├── layout/                # Bands, stacked top to bottom
+    │   ├── header.rs
+    │   ├── hero.rs
+    │   ├── subprojects.rs
+    │   └── footer.rs
+    └── ui/
+        ├── ascii_art.rs
+        ├── effect.rs
+        ├── hatch.rs
+        ├── icon.rs
+        ├── ruler.rs
+        └── icons/
+            └── ...          # One SVG payload per file
 
 index.html                     # Trunk entry template
 Trunk.toml                     # Trunk config, incl. COOP/COEP headers
-.cargo/config.toml             # Default build target
+.cargo/config.toml             # Default target, threading rustflags, build-std
+rust-toolchain.toml            # Pinned nightly with rust-src
+justfile                       # Task runner
 
 assets/                        # Non-code media
-├── fonts/                     # Embedded with include_bytes!
+├── fonts/                     # Lilex faces, embedded with include_bytes!
 └── static/                    # Copied to dist by index.html
     ├── favicon.svg
     └── _headers               # Cloudflare CSP
@@ -172,20 +185,16 @@ into the WASM or used by tooling, never served.
 - **Docs stay generic and quiet.** One short line per item — what it _is_, not how
   it works. Do not narrate pixel maths, breakpoint choices or the history of a fix.
 - **Static data:** `const` slices at the top of the component file.
-- **Icon payloads** carry `#[allow(clippy::needless_raw_string_hashes)]`. The SVG
-  contains `fill="#e8e8e8"`, so `r#"` is invalid and `r###"` is required — but the
-  lint only sees the `"###;` terminator and reports a false positive. Do not
-  "simplify" the delimiter; it will not compile.
 - **Icons need a `text_color` to render at all.** `Svg::data` rasterises the payload
   to an alpha mask and tints it with the element's `text_color`; with no colour set
-  nothing is painted. The `fill` inside the payload is ignored. Most icons set
-  `theme::SECONDARY` themselves, so callers only pick a size.
+  nothing is painted. The `fill` inside the payload is ignored. Callers set
+  `text_color` at rest, or `on_hover_color` for an eased tint.
 - **`Svg` does not inherit `text_color`.** It paints from its own computed style, and
   `Style` starts from `Style::default()` rather than inheriting; the
   `window.text_style_stack` that `Div` passes to its children is never read by
-  `Svg::paint`. A wrapper's colour therefore cannot reach an icon. To recolour one,
-  give the icon a colour parameter (`arrow_ne_right`) and put `hover`/`group_hover`
-  on the `Svg` itself.
+  `Svg::paint`. A wrapper's colour therefore cannot reach an icon. Use
+  `Icon::on_hover_color`, which samples the eased colour and applies it to the
+  element.
 - **Malformed SVG fails silently.** An invalid payload — an unquoted attribute, say
   — makes `usvg` reject the whole document, and the error is swallowed by `log_err`,
   leaving the icon blank with only a console line to show for it.
@@ -193,8 +202,7 @@ into the WASM or used by tooling, never served.
   literals. `gpui::rgb` is not `const`, so each token is a direct `Rgba` literal with
   `u8` suffixes, which also keeps clippy from reading the casts as precision loss.
 - **`currentColor` does not survive the port.** Anything that relied on inheriting
-  colour has a hard-coded hex instead; the hover colour is applied by the caller via
-  `.hover(|style| style.text_color(..))`.
+  colour has a hard-coded hex or an `on_hover_color` pair instead.
 - **Fonts must be registered before the first window opens.** The web text system
   starts with an empty font database, so an unregistered family makes `cosmic-text`
   panic with `no default font found`. `main.rs` embeds the TTFs in `assets/fonts/`
@@ -204,7 +212,7 @@ into the WASM or used by tooling, never served.
 
 ### Component Patterns
 
-Components are plain functions returning `Div` (or `Svg` for icons):
+Components are plain functions returning `Div` (or `Icon` for icons):
 
 ```rust
 /// What the band is.
@@ -213,16 +221,17 @@ pub fn band() -> Div {
 }
 ```
 
-Interactive elements need all three of:
+Interactive elements need an `.id(..)` for hit-testing and an `.on_click(..)`:
 
 ```rust
 div()
-    .id(..)                                        // required for hit-testing
-    .cursor_pointer()
+    .id(..)
     .on_click(|_, _, cx| cx.open_url(href))
 ```
 
 `.id()` changes the type from `Div` to `Stateful<Div>`; the return type must match.
+On desktop, the pointer cursor and hover tint come from `Effect::Hover`'s
+`pointer` field; the mobile branches skip hover entirely.
 
 **No links.** GPUI has no `<a href>`. Navigation is `cx.open_url(url)` on click.
 There is no `target="_blank"` or `rel="noopener noreferrer"`.
@@ -261,19 +270,20 @@ There is no `target="_blank"` or `rel="noopener noreferrer"`.
 
 `header` draws the ASCII mark above the tagline.
 
-The mark is sized by the `size` argument to `ascii_art`, which sets `text_size` and
-a `line_height` of 1.15× that. GPUI has no container-query equivalent of the
-CSS `min(0.585rem, 100cqi/43.2)` rule, so the size is a caller-supplied constant.
-If the mark needs to track band width, that has to be computed at the call site.
+The mark is fitted to the band's content width: `mark_metrics` measures the `M`
+advance in `FONT_MONO`, divides by `MARK_COLUMNS`, and clamps the result to
+`MARK_SIZE` (`MOBILE_SCALE` of it on mobile). `MARK_LINES` fixes the panel height.
+The mark cycles through four `AsciiArt` fonts every five seconds, pauses while
+hovered, and honours reduced motion. The tagline slides in once.
 
 ### Bands in General
 
-- Every band is a block-level `Div` stacked by `app.rs`.
+- Every band is a block-level `Div` stacked by `app.rs` inside the page column.
 - Row-based content sits in `const` slices at the top of the component file.
-- `Subprojects` is deliberately pinned to a fixed height and clipped, so the cards
-  cannot stretch it.
-- Sizes are fixed `px()` values. There is no responsive or container-relative
-  sizing anywhere yet.
+- `subprojects` sets a minimum height (`BAND_MIN_HEIGHT`) and lets its content grow
+  it; it stacks on mobile.
+- Responsive behaviour comes from `is_mobile`: the header and footer scale down, and
+  the hero and subprojects stack. Other sizes are fixed `px()` values.
 
 ### Hero Band
 
@@ -282,18 +292,19 @@ If the mark needs to track band width, that has to be computed at the call site.
 - Both halves are built by one `half` helper so they cannot drift; a new half is a
   call site.
 - `TileKind` distinguishes real feature tiles from reserved placeholders.
-- Tiles are inert: no `.id()`, no click handler. Only the half's own click and the
-  subproject cards navigate.
+- Tiles have no click handler of their own; the half's region owns the click.
 - Reserved tiles are transparent and dashed, marked with the ghost glyph.
 - The unannounced half dims its body.
-- Still unported: tile entrance animation.
+- Tiles fade and rise in through `Effect::TileEnter`, staggered by index; the
+  entrance honours reduced motion.
 
 ## Testing
 
 - No test targets exist, and `just test` has been removed with them. Do not gate CI
   on a test job that has nothing to run.
 - The lint/build gates carry the verification.
-- Verify manually with `trunk serve` and watch the browser console for WASM panics.
+- Verify manually with `trunk serve --release` and watch the browser console for
+  WASM panics.
 
 ## Important Notes
 
@@ -302,7 +313,8 @@ If the mark needs to track band width, that has to be computed at the call site.
 - **WebGPU required** for the primary path; `WebBackendPreference::Auto` falls back
   to WebGL.
 - **Nightly toolchain** is not optional while `wasm_thread` is in the graph,
-  and `rust-src` must be installed for `-Zbuild-std`.
+  and `rust-src` must be installed for `-Zbuild-std`. `rust-toolchain.toml` pins a
+  dated nightly so CI and local builds share one compiler.
 - `assets/static/` ships `favicon.svg` and `_headers`; `index.html` copies both
   into `dist/`. The `_headers` file carries the production CSP and the
   COOP/COEP pair, which the shared wasm memory and WebGPU require. The CSP must
@@ -343,9 +355,12 @@ belong in the commit message.
 
 GitHub Actions workflows in `.github/workflows/`:
 
-- **general.yml** — Lint (clippy + fmt + rustdoc + cargo-machete), Trunk build,
-  deploy to Cloudflare Pages (pushes to `main`/`dev` and manual dispatches only)
+- **general.yml** — Lint (clippy + fmt + rustdoc + cargo-machete), Trunk build
+  (reports the release WASM size), deploy to Cloudflare Pages (pushes to
+  `main`/`dev` and manual dispatches only)
 - **enforce_pr_title.yml** — Validates PR titles follow conventional commits
+- **dependabot_automerge.yml** — Approves and enables squash auto-merge for
+  Dependabot pull requests once their checks pass
 
 CI installs the nightly toolchain pinned in `rust-toolchain.toml`.
 
