@@ -347,7 +347,7 @@ GitHub Actions workflows in `.github/workflows/`:
   deploy to Cloudflare Pages (pushes to `main`/`dev` and manual dispatches only)
 - **enforce_pr_title.yml** — Validates PR titles follow conventional commits
 
-CI uses the nightly toolchain to match `rust-toolchain.toml`.
+CI installs the nightly toolchain pinned in `rust-toolchain.toml`.
 
 ## Adding a New Section
 
