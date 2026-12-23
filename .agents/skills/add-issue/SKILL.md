@@ -32,13 +32,14 @@ Use this skill whenever work needs to be recorded as an issue in `XodiumSoftware
 
   | Label | Use for |
   | --- | --- |
-  | `Bug` | Broken behavior |
-  | `Enhancement` | Improvements to existing behavior, performance, or delivery |
-  | `Feature` | New user-facing capability |
-  | `Refactor` | Internal restructuring with no behavior change |
-  | `Documentation` | Documentation-only changes |
-  | `CI` | GitHub Actions or the delivery pipeline |
-  | `Dependencies` | Dependency or supply-chain policy |
+  | `Bug` | Something is broken or not working as intended. |
+  | `Feature` | New user-facing capability. |
+  | `Enhancement` | Improvement to existing behavior or delivery. |
+  | `Refactor` | Internal change with no intended behavior change. |
+  | `Documentation` | Documentation-only change. |
+  | `CI` | GitHub Actions, builds, and delivery pipeline. |
+  | `Dependencies` | Dependency and supply-chain updates. |
+  | `Testing` | Tests and test infrastructure. |
 
   Ask before creating a new label.
 - Draft the body in `.issues-tmp/<slug>.md`, create with `--body-file`, and delete `.issues-tmp` at the end. Never commit these files.
