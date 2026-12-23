@@ -21,6 +21,11 @@ fmt:
 build:
     trunk build --release
 
+# Regenerate the embedded Lilex subsets.
+fonts:
+    pyftsubset assets/fonts/lilex/Lilex-Regular.ttf --output-file=assets/fonts/lilex/Lilex-Regular-subset.ttf --unicodes="U+0020-007E,U+00B7,U+2122,U+2588,U+2592" --layout-features="*" --name-IDs="*" --name-languages="*" --notdef-outline --recommended-glyphs
+    pyftsubset assets/fonts/lilex/Lilex-Bold.ttf --output-file=assets/fonts/lilex/Lilex-Bold-subset.ttf --unicodes="U+0020-007E,U+00B7,U+2122,U+2588,U+2592" --layout-features="*" --name-IDs="*" --name-languages="*" --notdef-outline --recommended-glyphs
+
 serve:
     trunk serve
 

@@ -16,6 +16,7 @@
 - [Rust](https://rustup.rs/) (nightly, pinned in `rust-toolchain.toml` — required by `wasm_thread`; the file also requests the `rust-src` component and the `wasm32-unknown-unknown` target)
 - [Trunk](https://trunkrs.dev/) — WASM web app bundler
 - [just](https://github.com/casey/just) (optional — the task runner used below)
+- [fonttools](https://github.com/fonttools/fonttools) (optional — only to regenerate the embedded font subsets; `pip install fonttools`)
 
 ### Install Trunk
 
@@ -97,8 +98,24 @@ just build      # trunk build --release
 just serve      # debug dev server
 just validate   # lint, fmt, deps, rustdoc and release build
 just deps-audit # cargo-deny license, advisory, ban and source checks
+just fonts      # regenerate the embedded Lilex subsets
 just size       # release build, then print the WASM size
 ```
+
+### Font Subsets
+
+`src/main.rs` embeds `Lilex-Regular-subset.ttf` and `Lilex-Bold-subset.ttf`. The
+full faces in `assets/fonts/lilex/` are kept for regeneration; the subsets cover
+printable ASCII plus `·`, `™`, `█`, and `▒`. After adding a glyph to the UI,
+extend the `--unicodes` list in the `fonts` recipe and regenerate:
+
+```bash
+pip install fonttools
+just fonts
+```
+
+`just fonts` needs `pyftsubset` on PATH. The OFL licence in
+`assets/fonts/lilex/OFL.txt` covers the full faces and the subsets.
 
 ## Deployment
 
@@ -148,7 +165,7 @@ xodium.org/
 │   └── components/
 │       ├── layout/       # header, hero, subprojects, footer
 │       └── ui/           # ascii_art, effect, hatch, icon, ruler, icons/
-├── assets/               # Media: fonts/ embedded, static/ copied to dist
+├── assets/               # Media: fonts/ embedded subsets, static/ copied to dist
 ├── index.html            # Trunk entry template
 ├── justfile              # Task runner
 ├── Trunk.toml            # Trunk configuration
@@ -186,6 +203,11 @@ xodium.org/
 - Verify `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets are set
 - Check token has Pages edit permissions
 - Ensure `dist/` directory exists and contains files
+
+### Missing glyph boxes
+
+- The embedded faces are subsets. Add the character to the `--unicodes` list in
+  the `fonts` recipe, run `just fonts`, and rebuild.
 
 ### Large binary size
 

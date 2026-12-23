@@ -136,8 +136,12 @@ fn main() {
     .run_embedded(|cx: &mut GpuiApp| {
         cx.text_system()
             .add_fonts(vec![
-                Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-Regular.ttf")),
-                Cow::Borrowed(include_bytes!("../assets/fonts/lilex/Lilex-Bold.ttf")),
+                Cow::Borrowed(include_bytes!(
+                    "../assets/fonts/lilex/Lilex-Regular-subset.ttf"
+                )),
+                Cow::Borrowed(include_bytes!(
+                    "../assets/fonts/lilex/Lilex-Bold-subset.ttf"
+                )),
             ])
             .expect("failed to load fonts");
 

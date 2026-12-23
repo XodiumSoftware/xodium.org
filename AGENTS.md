@@ -67,7 +67,7 @@ cargo clippy --all-targets --all-features -- -W clippy::pedantic -D warnings
 `cargo check` / `cargo clippy` checks the web target.
 
 These also exist as `just` recipes (`just lint`, `just fmt-check`, `just deps-check`,
-`just deps-audit`, `just doc`, `just build`, `just serve`, `just size`,
+`just deps-audit`, `just fonts`, `just doc`, `just build`, `just serve`, `just size`,
 `just validate`); see `just --list`.
 
 ## Architecture Overview
@@ -164,7 +164,7 @@ justfile                       # Task runner
 deny.toml                      # cargo-deny license and advisory policy
 
 assets/                        # Non-code media
-├── fonts/                     # Lilex faces, embedded with include_bytes!
+├── fonts/                     # Lilex sources and embedded subsets
 └── static/                    # Copied to dist by index.html
     ├── favicon.svg
     └── _headers               # Cloudflare CSP
@@ -208,6 +208,10 @@ into the WASM or used by tooling, never served.
   starts with an empty font database, so an unregistered family makes `cosmic-text`
   panic with `no default font found`. `main.rs` embeds the TTFs in `assets/fonts/`
   via `cx.text_system().add_fonts(..)`; there are no system fonts to fall back on.
+- **The embedded faces are subsets.** `main.rs` registers
+  `Lilex-Regular-subset.ttf` and `Lilex-Bold-subset.ttf`, generated from the full
+  faces with `just fonts`. They cover printable ASCII plus `·`, `™`, `█`, and `▒`;
+  add any new glyph to the recipe's `--unicodes` list and regenerate.
 - **CSS generics do not resolve.** `"monospace"` and `"sans-serif"` are not font
   families, so they find no face. Use the real family name (`"Lilex"`).
 
