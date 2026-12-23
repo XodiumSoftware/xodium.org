@@ -80,6 +80,7 @@ mod components {
 }
 
 thread_local! {
+    /// Keeps the running app alive; dropping the handle releases it.
     static APPLICATION: RefCell<Option<ApplicationHandle>> = const { RefCell::new(None) };
 }
 

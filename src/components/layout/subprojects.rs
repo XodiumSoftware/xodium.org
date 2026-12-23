@@ -15,7 +15,6 @@ use crate::app::is_mobile;
 use crate::theme;
 
 /// A single card in the subprojects band.
-#[derive(Clone)]
 pub(crate) struct SubprojectItem {
     /// Card heading.
     pub title: &'static str,

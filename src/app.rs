@@ -17,7 +17,7 @@ use crate::theme;
 /// Time a wheel scroll takes to settle on its new offset.
 const SCROLL_DURATION: Duration = Duration::from_millis(180);
 
-/// Height assumed for one line of a keyboard-driven line scroll.
+/// Height assumed for one line of a line-based wheel delta.
 const SCROLL_LINE_HEIGHT: f32 = 16.0;
 
 /// Widest the page column grows before it stops and centres.
