@@ -1,12 +1,7 @@
 //! Buy Me a Coffee cup icon.
 
-use crate::components::ui::icon::Icon;
-
 /// Buy Me a Coffee cup icon.
-pub(crate) fn buy_me_a_coffee() -> Icon {
-    Icon::new(
-        "buy-me-a-coffee",
-        r#"
+pub(crate) const PAYLOAD: &str = r#"
     <svg
                 viewBox="0 0 884 1279"
                 fill="none"
@@ -69,6 +64,4 @@ pub(crate) fn buy_me_a_coffee() -> Icon {
                     fill="currentColor"
                 />
             </svg>
-"#,
-    )
-}
+"#;

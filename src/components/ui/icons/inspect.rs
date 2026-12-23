@@ -1,12 +1,7 @@
 //! Package glyph.
 
-use crate::components::ui::icon::Icon;
-
 /// Package glyph.
-pub(crate) fn inspect() -> Icon {
-    Icon::new(
-        "inspect",
-        r#"
+pub(crate) const PAYLOAD: &str = r#"
     <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -20,6 +15,4 @@ pub(crate) fn inspect() -> Icon {
                 <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
                 <line x1="12" y1="22.08" x2="12" y2="12" />
             </svg>
-"#,
-    )
-}
+"#;

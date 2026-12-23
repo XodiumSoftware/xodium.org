@@ -113,14 +113,13 @@ Components are grouped by function in `src/components/`:
 
 #### UI Icons (`src/components/ui/icons/`)
 
-Each icon is a function `fn() -> Icon` that wraps a raw SVG payload; the
-`arrow_ne_right` arrow takes an element id because it can appear more than once on
-the page. `Icon::new` feeds the payload to `Svg::data`, so the artwork is preserved
-byte-for-byte.
+Each icon module exposes a `PAYLOAD` const with its raw SVG; callers pass an id to
+`Icon::new`, so every instance owns its own element state. `Icon::new` feeds the
+payload to `Svg::data`, so the artwork is preserved byte-for-byte.
 
-| Function          | File                 | Purpose                             |
+| Module            | File                 | Purpose                             |
 | ----------------- | -------------------- | ----------------------------------- |
-| `arrow_ne_right`  | `arrow_ne_right.rs`  | Up-right arrow, takes an id         |
+| `arrow_ne_right`  | `arrow_ne_right.rs`  | Up-right arrow                      |
 | `arrow_right`     | `arrow_right.rs`     | Rightward arrow                     |
 | `branch`          | `branch.rs`          | Branch glyph                        |
 | `buy_me_a_coffee` | `buy_me_a_coffee.rs` | Buy Me a Coffee cup                 |

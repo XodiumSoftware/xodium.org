@@ -1,12 +1,7 @@
 //! Grid glyph.
 
-use crate::components::ui::icon::Icon;
-
 /// Grid glyph.
-pub(crate) fn hub() -> Icon {
-    Icon::new(
-        "hub",
-        r#"
+pub(crate) const PAYLOAD: &str = r#"
     <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -21,6 +16,4 @@ pub(crate) fn hub() -> Icon {
                 <rect x="14" y="14" width="7" height="7" />
                 <rect x="3" y="14" width="7" height="7" />
             </svg>
-"#,
-    )
-}
+"#;

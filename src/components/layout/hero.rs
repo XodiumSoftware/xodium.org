@@ -9,16 +9,9 @@ use gpui::{
 use crate::components::ui::effect::{HoverEffect, HoverTint, spotlight, tile_enter};
 use crate::components::ui::hatch::Hatch;
 use crate::components::ui::icon::Icon;
-use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
-use crate::components::ui::icons::arrow_right::arrow_right;
-use crate::components::ui::icons::branch::branch;
-use crate::components::ui::icons::cadiotheka::cadiotheka;
-use crate::components::ui::icons::creators::creators;
-use crate::components::ui::icons::ghost::ghost;
-use crate::components::ui::icons::history::history;
-use crate::components::ui::icons::hub::hub;
-use crate::components::ui::icons::inspect::inspect;
-use crate::components::ui::icons::speed::speed;
+use crate::components::ui::icons::{
+    arrow_ne_right, arrow_right, branch, cadiotheka, creators, ghost, history, hub, inspect, speed,
+};
 
 use crate::app::is_mobile;
 
@@ -60,14 +53,14 @@ struct Feature {
     title: &'static str,
     /// Short supporting text.
     body: &'static str,
-    /// Glyph drawn before the heading.
-    icon: fn() -> Icon,
+    /// SVG payload for the glyph drawn before the heading.
+    payload: &'static str,
 }
 
 /// A half's heading row.
 struct HalfHeader {
-    /// Project mark drawn beside the name.
-    mark: Option<fn() -> Icon>,
+    /// SVG payload for the project mark drawn beside the name.
+    mark: Option<&'static str>,
     /// Project name.
     title: &'static str,
     /// Year the project was established.
@@ -81,43 +74,43 @@ const CADIOTHEKA_FEATURES: &[Feature] = &[
     Feature {
         title: "ONE HUB, EVERY TOOL",
         body: "Browse, publish and track CAD models without leaving the browser.",
-        icon: hub,
+        payload: hub::PAYLOAD,
     },
     Feature {
         title: "OPEN SOURCE",
         body: "Read every line, and be part of it by contributing.",
-        icon: branch,
+        payload: branch::PAYLOAD,
     },
     Feature {
         title: "VERSIONED PARTS",
         body: "Every revision kept.",
-        icon: history,
+        payload: history::PAYLOAD,
     },
     Feature {
         title: "BUILT FOR CREATORS",
         body: "Attribution, downloads and collaborators come with the upload.",
-        icon: creators,
+        payload: creators::PAYLOAD,
     },
     Feature {
         title: "FAST BY DESIGN",
         body: "Compiled to WASM, no install, just a browser.",
-        icon: speed,
+        payload: speed::PAYLOAD,
     },
     Feature {
         title: "INSPECT BEFORE YOU DOWNLOAD",
         body: "Every model opens in a built-in 3D viewer, no CAD software needed.",
-        icon: inspect,
+        payload: inspect::PAYLOAD,
     },
     Feature {
         title: "STOP READING. START BUILDING",
         body: "The whole hub is a click away.",
-        icon: arrow_right,
+        payload: arrow_right::PAYLOAD,
     },
 ];
 
 /// Cadiotheka's heading row.
 const CADIOTHEKA_HEADER: HalfHeader = HalfHeader {
-    mark: Some(cadiotheka),
+    mark: Some(cadiotheka::PAYLOAD),
     title: "CADIOTHEKA",
     established: "EST 2026",
     description: "The open hub for CAD creators.",
@@ -125,7 +118,7 @@ const CADIOTHEKA_HEADER: HalfHeader = HalfHeader {
 
 /// The unannounced project's heading row.
 const COMING_SOON_HEADER: HalfHeader = HalfHeader {
-    mark: Some(ghost),
+    mark: Some(ghost::PAYLOAD),
     title: "COMING SOON",
     established: "EST XXXX",
     description: "Secret project in the making.",
@@ -288,8 +281,10 @@ fn header_row(
         .flex()
         .items_center()
         .gap(px(12.0))
-        .children(header.mark.map(|mark| {
-            let base = mark().size(px(MARK_SIZE)).flex_shrink_0();
+        .children(header.mark.map(|payload| {
+            let base = Icon::new(format!("hero-mark-icon-{}", header.title), payload)
+                .size(px(MARK_SIZE))
+                .flex_shrink_0();
             match hovered {
                 Some(hovered) => base
                     .on_hover_color(
@@ -321,7 +316,7 @@ fn header_row(
                         )
                         .child({
                             let id = format!("hero-arrow-{}", header.title);
-                            let arrow = arrow_ne_right(id.clone())
+                            let arrow = Icon::new(id.clone(), arrow_ne_right::PAYLOAD)
                                 .size(px(TITLE_ARROW_SIZE))
                                 .flex_shrink_0();
                             match hovered {
@@ -376,7 +371,7 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
                                     .text_size(px(12.0))
                                     .font_weight(gpui::FontWeight::SEMIBOLD)
                                     .child(
-                                        (feature.icon)()
+                                        Icon::new(format!("hero-feature-{index}"), feature.payload)
                                             .size(px(TILE_ICON_SIZE))
                                             .text_color(theme::SECONDARY)
                                             .flex_shrink_0(),
@@ -414,7 +409,7 @@ fn tile_grid(tiles: &TileKind, features: &'static [Feature]) -> Div {
                                     .text_size(px(12.0))
                                     .font_weight(gpui::FontWeight::SEMIBOLD)
                                     .child(
-                                        ghost()
+                                        Icon::new(format!("hero-reserved-{index}"), ghost::PAYLOAD)
                                             .size(px(TILE_ICON_SIZE))
                                             .text_color(theme::SECONDARY)
                                             .flex_shrink_0(),

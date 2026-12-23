@@ -7,7 +7,7 @@ use gpui::{
 
 use crate::components::ui::effect::{HoverEffect, HoverRegion, HoverTint};
 use crate::components::ui::icon::Icon;
-use crate::components::ui::icons::{buy_me_a_coffee::buy_me_a_coffee, github::github};
+use crate::components::ui::icons::{buy_me_a_coffee, github};
 use crate::motion::eased_hover_color;
 
 use crate::app::is_mobile;
@@ -26,8 +26,8 @@ struct FooterLink {
 struct FooterIconLink {
     /// Destination URL.
     href: &'static str,
-    /// Renders the link's icon.
-    icon: fn() -> Icon,
+    /// SVG payload for the link's icon.
+    payload: &'static str,
     /// Width to render at, chosen so every icon has the same height.
     ///
     /// `Svg` renders at a width and keeps the payload's aspect ratio, so icons with
@@ -59,12 +59,12 @@ const FOOTER_LINKS: &[FooterLink] = &[
 const FOOTER_ICON_LINKS: &[FooterIconLink] = &[
     FooterIconLink {
         href: "https://github.com/XodiumSoftware/xodium.org",
-        icon: github,
+        payload: github::PAYLOAD,
         width: 12.9,
     },
     FooterIconLink {
         href: "https://buymeacoffee.com/illyrius",
-        icon: buy_me_a_coffee,
+        payload: buy_me_a_coffee::PAYLOAD,
         width: 9.2,
     },
 ];
@@ -160,7 +160,7 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
                 return row
                     .child(div().opacity(0.5).child("·"))
                     .child(
-                        (link.icon)()
+                        Icon::new(format!("footer-icon-{index}"), link.payload)
                             .size(px(link.width * scale))
                             .text_color(theme::TERTIARY)
                             .flex_shrink_0(),
@@ -177,7 +177,7 @@ pub(crate) fn footer(window: &mut Window, cx: &mut App) -> Div {
             }
             .build_region(window, cx);
 
-            let icon = (link.icon)()
+            let icon = Icon::new(format!("footer-icon-{index}"), link.payload)
                 .size(px(link.width * scale))
                 .on_hover_color(
                     format!("footer-icon-tint-{index}"),

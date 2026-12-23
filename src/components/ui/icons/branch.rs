@@ -1,12 +1,7 @@
 //! Branch glyph.
 
-use crate::components::ui::icon::Icon;
-
 /// Branch glyph.
-pub(crate) fn branch() -> Icon {
-    Icon::new(
-        "branch",
-        r#"
+pub(crate) const PAYLOAD: &str = r#"
     <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -21,6 +16,4 @@ pub(crate) fn branch() -> Icon {
                 <circle cx="6" cy="18" r="3" />
                 <path d="M18 9a9 9 0 0 1-9 9" />
             </svg>
-"#,
-    )
-}
+"#;

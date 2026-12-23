@@ -1,12 +1,7 @@
 //! History glyph.
 
-use crate::components::ui::icon::Icon;
-
 /// History glyph.
-pub(crate) fn history() -> Icon {
-    Icon::new(
-        "history",
-        r#"
+pub(crate) const PAYLOAD: &str = r#"
     <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -20,6 +15,4 @@ pub(crate) fn history() -> Icon {
                 <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
                 <path d="M12 7v5l4 2" />
             </svg>
-"#,
-    )
-}
+"#;

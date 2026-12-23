@@ -7,7 +7,8 @@ use gpui::{
 };
 
 use crate::components::ui::effect::{HoverEffect, HoverRegion, HoverTint, spotlight};
-use crate::components::ui::icons::arrow_ne_right::arrow_ne_right;
+use crate::components::ui::icon::Icon;
+use crate::components::ui::icons::arrow_ne_right;
 
 use crate::app::is_mobile;
 
@@ -103,7 +104,7 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
         let id = format!("subproject-arrow-{index}");
 
         if mobile {
-            let arrow = arrow_ne_right(id)
+            let arrow = Icon::new(id, arrow_ne_right::PAYLOAD)
                 .size(px(ARROW_SIZE))
                 .text_color(theme::SECONDARY)
                 .opacity(ARROW_OPACITY)
@@ -122,7 +123,7 @@ pub(crate) fn subprojects(window: &mut Window, cx: &mut App) -> Div {
         }
         .build_region(window, cx);
 
-        let arrow = arrow_ne_right(id.clone())
+        let arrow = Icon::new(id.clone(), arrow_ne_right::PAYLOAD)
             .size(px(ARROW_SIZE))
             .on_hover_color(
                 id,

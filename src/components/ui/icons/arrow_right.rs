@@ -1,12 +1,7 @@
 //! Rightward arrow, for the call-to-action card.
 
-use crate::components::ui::icon::Icon;
-
 /// Rightward arrow, for the call-to-action card.
-pub(crate) fn arrow_right() -> Icon {
-    Icon::new(
-        "arrow-right",
-        r#"
+pub(crate) const PAYLOAD: &str = r#"
     <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -19,6 +14,4 @@ pub(crate) fn arrow_right() -> Icon {
                 <line x1="4" y1="12" x2="20" y2="12" />
                 <polyline points="14 6 20 12 14 18" />
             </svg>
-"#,
-    )
-}
+"#;
