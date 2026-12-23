@@ -140,7 +140,7 @@ src/
 ├── main.rs                    # Web entry, declares the whole module tree
 ├── app.rs                     # Root view: page column, scroll easing, mobile breakpoint
 ├── theme.rs                   # Palette and font tokens
-├── utils.rs                   # Easing and eased hover colour transitions
+├── motion.rs                  # Easing and eased hover-colour transitions
 └── components/
     ├── layout/                # Bands, stacked top to bottom
     │   ├── header.rs

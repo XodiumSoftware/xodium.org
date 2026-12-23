@@ -16,8 +16,8 @@ use crate::app::App as RootView;
 /// Root view: the sheet bands.
 mod app;
 
-/// Small helpers shared across the UI.
-mod utils;
+/// Motion: easing curves and eased hover-colour transitions.
+mod motion;
 
 /// Site-wide palette and shape tokens.
 mod theme;

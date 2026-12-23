@@ -12,8 +12,8 @@ use crate::components::ui::ascii_art::{AsciiArt, MARK_COLUMNS, ascii_art, reveal
 
 use crate::app::is_mobile;
 
+use crate::motion::ease_out_cubic;
 use crate::theme;
-use crate::utils::ease_out_cubic;
 
 /// Size of the ASCII mark, in pixels.
 const MARK_SIZE: f32 = 9.0;

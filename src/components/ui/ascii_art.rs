@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use gpui::{Div, ParentElement, Styled, div, px};
 
-use crate::utils::ease_out_cubic;
+use crate::motion::ease_out_cubic;
 
 /// Widest line of the mark, in characters.
 pub(crate) const MARK_COLUMNS: f32 = 80.0;

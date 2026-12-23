@@ -143,7 +143,7 @@ xodium.org/
 │   ├── main.rs           # Web entry point, declares the module tree
 │   ├── app.rs            # Root view: page column, scroll easing, mobile breakpoint
 │   ├── theme.rs          # Palette and font tokens
-│   ├── utils.rs          # Easing and eased hover colour transitions
+│   ├── motion.rs         # Easing and eased hover-colour transitions
 │   └── components/
 │       ├── layout/       # header, hero, subprojects, footer
 │       └── ui/           # ascii_art, effect, hatch, icon, ruler, icons/

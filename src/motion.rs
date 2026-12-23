@@ -1,11 +1,12 @@
-//! Small helpers shared across the UI.
+//! Easing curves and eased hover-colour transitions.
 
 use std::rc::Rc;
 use std::time::Duration;
 
 use gpui::{App, ElementId, Hsla, Window};
 
-use crate::app::EASE_DURATION;
+/// How long one leg of a hover tint runs for, entering or leaving.
+const EASE_DURATION: Duration = Duration::from_millis(90);
 
 /// Eases a value in with a cubic curve.
 pub(crate) fn ease_in_cubic(progress: f32) -> f32 {

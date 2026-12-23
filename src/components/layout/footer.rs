@@ -8,7 +8,7 @@ use gpui::{
 use crate::components::ui::effect::{HoverEffect, HoverRegion, HoverTint};
 use crate::components::ui::icon::Icon;
 use crate::components::ui::icons::{buy_me_a_coffee::buy_me_a_coffee, github::github};
-use crate::utils::eased_hover_color;
+use crate::motion::eased_hover_color;
 
 use crate::app::is_mobile;
 

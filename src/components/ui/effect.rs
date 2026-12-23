@@ -9,8 +9,8 @@ use gpui::{
     StatefulInteractiveElement, Styled, Window, canvas, div, fill, point, px, size,
 };
 
+use crate::motion::{ease_out_cubic, eased_hover_color};
 use crate::theme;
-use crate::utils::{ease_out_cubic, eased_hover_color};
 
 /// Pause before a tile starts fading in.
 const TILE_ENTER_HOLD: Duration = Duration::from_millis(700);

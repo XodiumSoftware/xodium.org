@@ -5,7 +5,7 @@ use gpui::{
     Window, svg,
 };
 
-use crate::utils::eased_hover_color;
+use crate::motion::eased_hover_color;
 
 /// An icon that can ease to a colour while its region is hovered.
 ///
