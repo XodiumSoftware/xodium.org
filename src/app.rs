@@ -134,3 +134,24 @@ impl Render for App {
             )
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    #[wasm_bindgen_test]
+    fn clamp_offset_bounds_both_ends() {
+        assert_eq!(clamp_offset(px(-10.0), px(100.0)), px(0.0));
+        assert_eq!(clamp_offset(px(0.0), px(100.0)), px(0.0));
+        assert_eq!(clamp_offset(px(40.0), px(100.0)), px(40.0));
+        assert_eq!(clamp_offset(px(100.0), px(100.0)), px(100.0));
+        assert_eq!(clamp_offset(px(120.0), px(100.0)), px(100.0));
+    }
+
+    #[wasm_bindgen_test]
+    fn clamp_offset_treats_a_negative_max_as_zero() {
+        assert_eq!(clamp_offset(px(10.0), px(-5.0)), px(0.0));
+        assert_eq!(clamp_offset(px(-10.0), px(-5.0)), px(0.0));
+    }
+}

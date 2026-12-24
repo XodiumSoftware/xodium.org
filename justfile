@@ -18,6 +18,15 @@ fmt-check:
 fmt:
     cargo fmt --all
 
+# Run the pure-helper tests under Node.
+[unix]
+test:
+    WASM_BINDGEN_BENCH_RESULT=/wbg_benchmark.json cargo test --target wasm32-unknown-unknown
+
+[windows]
+test:
+    $env:WASM_BINDGEN_BENCH_RESULT = "/wbg_benchmark.json"; cargo test --target wasm32-unknown-unknown
+
 build:
     trunk build --release
 
@@ -54,4 +63,4 @@ doc:
 doc:
     $env:RUSTDOCFLAGS = "-D warnings"; cargo doc --no-deps
 
-validate: lint fmt-check deps-check doc build
+validate: lint fmt-check deps-check test doc build

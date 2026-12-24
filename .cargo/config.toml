@@ -7,6 +7,8 @@ target = "wasm32-unknown-unknown"
 # threading recipe: shared memory with a maximum, imported so wasm-bindgen's
 # loader can create it, plus the TLS symbols thread-local storage needs.
 [target.wasm32-unknown-unknown]
+# `cargo test` runs the wasm test binary under Node via wasm-bindgen-test.
+runner = "wasm-bindgen-test-runner"
 rustflags = [
     "-C", "target-feature=+atomics,+bulk-memory,+mutable-globals",
     "-C", "link-arg=--shared-memory",

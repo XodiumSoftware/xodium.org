@@ -17,6 +17,7 @@
 - [Trunk](https://trunkrs.dev/) — WASM web app bundler
 - [just](https://github.com/casey/just) (optional — the task runner used below)
 - [fonttools](https://github.com/fonttools/fonttools) (optional — only to regenerate the embedded font subsets; `pip install fonttools`)
+- [Node.js](https://nodejs.org/) and [wasm-bindgen-cli](https://crates.io/crates/wasm-bindgen-cli) 0.2.130 (only for `just test`)
 
 ### Install Trunk
 
@@ -96,9 +97,10 @@ The same flows are available through `just`:
 ```bash
 just build      # trunk build --release
 just serve      # debug dev server
-just validate   # lint, fmt, deps, rustdoc and release build
+just validate   # lint, fmt, deps, tests, rustdoc and release build
 just deps-audit # cargo-deny license, advisory, ban and source checks
 just fonts      # regenerate the embedded Lilex subsets
+just test       # run the wasm unit tests under Node
 just size       # release build, then print the WASM size
 ```
 
@@ -116,6 +118,19 @@ just fonts
 
 `just fonts` needs `pyftsubset` on PATH. The OFL licence in
 `assets/fonts/lilex/OFL.txt` covers the full faces and the subsets.
+
+### Tests
+
+`just test` runs the pure-helper unit tests with `wasm-bindgen-test` under Node.
+The runner must match the `wasm-bindgen` version in `Cargo.lock` (0.2.130):
+
+```bash
+cargo install wasm-bindgen-cli --version 0.2.130
+just test
+```
+
+`cargo binstall wasm-bindgen-cli@0.2.130` is faster when cargo-binstall is
+available.
 
 ## Deployment
 
@@ -208,6 +223,15 @@ xodium.org/
 
 - The embedded faces are subsets. Add the character to the `--unicodes` list in
   the `fonts` recipe, run `just fonts`, and rebuild.
+
+### Tests fail to start
+
+- `wasm-bindgen-test-runner: command not found` — install `wasm-bindgen-cli`
+  0.2.130.
+- A runner/`wasm-bindgen` version mismatch — reinstall the CLI version from
+  `Cargo.lock`.
+- On Windows, use `just test`; the recipe sets `WASM_BINDGEN_BENCH_RESULT` to avoid
+  an unescaped-path bug in the 0.2.130 runner.
 
 ### Large binary size
 

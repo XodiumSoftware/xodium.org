@@ -81,6 +81,16 @@ jobs:
           cargo binstall cargo-deny --no-confirm --force
           cargo deny check
 
+      - id: install_wasm_bindgen_cli
+        name: Install wasm-bindgen-cli
+        run: |
+          # Must match the wasm-bindgen version in Cargo.lock.
+          cargo binstall wasm-bindgen-cli@0.2.130 --no-confirm --force
+
+      - id: run_tests
+        name: Run Tests
+        run: cargo test --target wasm32-unknown-unknown
+
   build:
     name: Build
     if: |

@@ -69,3 +69,35 @@ pub(crate) const HOVER_FILL: Rgba = Rgba {
     b: 0xcdu8 as f32 / 255.0,
     a: 0.05,
 };
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    #[wasm_bindgen_test]
+    fn css_hex_formats_rgb() {
+        assert_eq!(css_hex(PRIMARY), "#ff8f00");
+        assert_eq!(css_hex(BASE), "#1b1816");
+        assert_eq!(css_hex(RULE), "#62605f");
+    }
+
+    #[wasm_bindgen_test]
+    fn css_hex_ignores_alpha() {
+        let black = Rgba {
+            r: 0.0,
+            g: 0.0,
+            b: 0.0,
+            a: 1.0,
+        };
+        let transparent_white = Rgba {
+            r: 1.0,
+            g: 1.0,
+            b: 1.0,
+            a: 0.0,
+        };
+
+        assert_eq!(css_hex(black), "#000000");
+        assert_eq!(css_hex(transparent_white), "#ffffff");
+    }
+}

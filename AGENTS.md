@@ -61,14 +61,17 @@ cargo machete
 
 # Lint with pedantic lints enabled; every warning is an error.
 cargo clippy --all-targets --all-features -- -W clippy::pedantic -D warnings
+
+# Run the pure-helper tests under Node.
+just test
 ```
 
 `.cargo/config.toml` sets `build.target = "wasm32-unknown-unknown"`, so a bare
 `cargo check` / `cargo clippy` checks the web target.
 
 These also exist as `just` recipes (`just lint`, `just fmt-check`, `just deps-check`,
-`just deps-audit`, `just fonts`, `just doc`, `just build`, `just serve`, `just size`,
-`just validate`); see `just --list`.
+`just deps-audit`, `just fonts`, `just test`, `just doc`, `just build`, `just serve`,
+`just size`, `just validate`); see `just --list`.
 
 ## Architecture Overview
 
@@ -305,11 +308,19 @@ hovered, and honours reduced motion. The tagline slides in once.
 
 ## Testing
 
-- No test targets exist, and `just test` has been removed with them. Do not gate CI
-  on a test job that has nothing to run.
-- The lint/build gates carry the verification.
-- Verify manually with `trunk serve --release` and watch the browser console for
-  WASM panics.
+- `just test` runs the wasm unit tests with `wasm-bindgen-test` under Node. It
+  covers the pure helpers: ASCII merging and widths, easing curves, offset
+  clamping, and colour formatting.
+- The runner is `wasm-bindgen-test-runner` from `wasm-bindgen-cli` 0.2.130,
+  matching the `wasm-bindgen` version in `Cargo.lock`. Install it with
+  `cargo binstall wasm-bindgen-cli@0.2.130`.
+- On Windows, `just test` sets `WASM_BINDGEN_BENCH_RESULT` to a forward-slash path
+  because the 0.2.130 runner embeds the benchmark path unescaped in its generated
+  JavaScript.
+- `panic = "abort"` means a failed test aborts the instance; do not add
+  `#[should_panic]` tests.
+- The tests do not start a window. Verify UI behaviour manually with
+  `trunk serve --release` and watch the browser console for WASM panics.
 
 ## Important Notes
 
@@ -360,9 +371,9 @@ belong in the commit message.
 
 GitHub Actions workflows in `.github/workflows/`:
 
-- **general.yml** — Lint (clippy + fmt + rustdoc + cargo-machete + cargo-deny), Trunk build
-  (reports the release WASM size), deploy to Cloudflare Pages (pushes to
-  `main`/`dev` and manual dispatches only)
+- **general.yml** — Lint (clippy + fmt + rustdoc + cargo-machete + cargo-deny), wasm
+  tests, Trunk build (reports the release WASM size), deploy to Cloudflare Pages
+  (pushes to `main`/`dev` and manual dispatches only)
 - **enforce_pr_title.yml** — Validates PR titles follow conventional commits
 - **dependabot_automerge.yml** — Approves and enables squash auto-merge for
   Dependabot pull requests once their checks pass

@@ -124,3 +124,52 @@ pub(crate) fn eased_hover_color(
     state.update(cx, |state, _| *state = transition);
     value
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    fn assert_close(actual: f32, expected: f32) {
+        assert!(
+            (actual - expected).abs() < f32::EPSILON,
+            "{actual} != {expected}"
+        );
+    }
+
+    #[wasm_bindgen_test]
+    fn cubic_eases_clamp_and_hit_endpoints() {
+        assert_close(ease_in_cubic(-1.0), 0.0);
+        assert_close(ease_in_cubic(0.0), 0.0);
+        assert_close(ease_in_cubic(1.0), 1.0);
+        assert_close(ease_in_cubic(2.0), 1.0);
+        assert_close(ease_out_cubic(-1.0), 0.0);
+        assert_close(ease_out_cubic(0.0), 0.0);
+        assert_close(ease_out_cubic(1.0), 1.0);
+        assert_close(ease_out_cubic(2.0), 1.0);
+    }
+
+    #[wasm_bindgen_test]
+    fn cubic_eases_pass_the_midpoint() {
+        assert_close(ease_in_cubic(0.5), 0.125);
+        assert_close(ease_out_cubic(0.5), 0.875);
+    }
+
+    #[wasm_bindgen_test]
+    fn cubic_eases_are_monotonic() {
+        let mut previous_in = 0.0;
+        let mut previous_out = 0.0;
+
+        for step in 0..=100_u16 {
+            let progress = f32::from(step) / 100.0;
+            let ease_in = ease_in_cubic(progress);
+            let ease_out = ease_out_cubic(progress);
+
+            assert!(ease_in >= previous_in, "ease_in dropped at {progress}");
+            assert!(ease_out >= previous_out, "ease_out dropped at {progress}");
+
+            previous_in = ease_in;
+            previous_out = ease_out;
+        }
+    }
+}

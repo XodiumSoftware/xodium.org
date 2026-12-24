@@ -541,3 +541,57 @@ pub(crate) fn ascii_art(font: AsciiArt, elapsed: Duration) -> Div {
             }),
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    #[wasm_bindgen_test]
+    fn merge_ignores_empty_input() {
+        assert_eq!(merge(&[]), "");
+        assert_eq!(merge(&["", ""]), "");
+    }
+
+    #[wasm_bindgen_test]
+    fn merge_lets_later_blocks_win() {
+        assert_eq!(merge(&["ab", "cd"]), "cd");
+        assert_eq!(merge(&["ab", " c"]), "ac");
+        assert_eq!(merge(&["ab", "  "]), "ab");
+    }
+
+    #[wasm_bindgen_test]
+    fn merge_keeps_uneven_rows_and_wide_characters() {
+        assert_eq!(merge(&["a\nbc"]), "a\nbc");
+        assert_eq!(merge(&["█▒", "▒█"]), "▒█");
+    }
+
+    #[wasm_bindgen_test]
+    fn columns_match_the_merged_letters() {
+        for (index, font) in [
+            AsciiArt::Rebel,
+            AsciiArt::Fraktur,
+            AsciiArt::FrakturLower,
+            AsciiArt::Larry3d,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let expected: usize = font
+                .letters()
+                .into_iter()
+                .map(|letter| {
+                    merge(letter)
+                        .split('\n')
+                        .map(|line| line.chars().count())
+                        .max()
+                        .unwrap_or(0)
+                })
+                .sum();
+
+            assert!(expected > 0, "font {index} has no width");
+            assert_eq!(font.columns(), expected, "font {index}");
+            assert_eq!(font.columns(), expected, "font {index} is stable");
+        }
+    }
+}
