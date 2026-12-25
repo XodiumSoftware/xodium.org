@@ -10,7 +10,7 @@ gpui = "0.3.0"
 gpui_platform_web = "0.3.0"
 log = "0.4.35"
 web-time = "1.1.0"
-web-sys = { version = "0.3.107", features = [ "CssStyleDeclaration", "Document", "Element", "HtmlElement", "Window" ] }
+web-sys = { version = "0.3.108", features = [ "CssStyleDeclaration", "Document", "Element", "HtmlElement", "Window" ] }
 
 [dev-dependencies]
 # Pairs with wasm-bindgen 0.2.130, matching the test runner installed in CI.
