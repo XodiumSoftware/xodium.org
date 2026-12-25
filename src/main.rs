@@ -85,11 +85,13 @@ thread_local! {
 }
 
 /// Applies inline declarations to an element, warning on the first failure.
-fn set_declarations(element: &web_sys::HtmlElement, declarations: &[(&str, &str)]) {
+fn set_declarations<'a>(
+    element: &web_sys::HtmlElement,
+    declarations: impl IntoIterator<Item = (&'a str, &'a str)>,
+) {
     let style = element.style();
     let applied = declarations
-        .iter()
-        .copied()
+        .into_iter()
         .try_for_each(|(property, value)| style.set_property(property, value));
 
     if let Err(error) = applied {
@@ -108,14 +110,14 @@ fn style_document() {
         .document_element()
         .and_then(|element| element.dyn_into::<web_sys::HtmlElement>().ok())
     {
-        set_declarations(&html, &[("height", "100%")]);
+        set_declarations(&html, [("height", "100%")]);
     }
 
     if let Some(body) = document.body() {
         let background = theme::css_hex(theme::BASE);
         set_declarations(
             &body,
-            &[
+            [
                 ("margin", "0"),
                 ("height", "100%"),
                 ("background", background.as_str()),
