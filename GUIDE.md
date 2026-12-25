@@ -17,7 +17,7 @@
 - [Trunk](https://trunkrs.dev/) — WASM web app bundler
 - [just](https://github.com/casey/just) (optional — the task runner used below)
 - [fonttools](https://github.com/fonttools/fonttools) (optional — only to regenerate the embedded font subsets; `pip install fonttools`)
-- [Node.js](https://nodejs.org/) and [wasm-bindgen-cli](https://crates.io/crates/wasm-bindgen-cli) 0.2.130 (only for `just test`)
+- [Node.js](https://nodejs.org/) and [wasm-bindgen-cli](https://crates.io/crates/wasm-bindgen-cli) 0.2.131 (only for `just test`)
 
 ### Install Trunk
 
@@ -122,14 +122,14 @@ just fonts
 ### Tests
 
 `just test` runs the pure-helper unit tests with `wasm-bindgen-test` under Node.
-The runner must match the `wasm-bindgen` version in `Cargo.lock` (0.2.130):
+The runner must match the `wasm-bindgen` version in `Cargo.lock` (0.2.131):
 
 ```bash
-cargo install wasm-bindgen-cli --version 0.2.130
+cargo install wasm-bindgen-cli --version 0.2.131
 just test
 ```
 
-`cargo binstall wasm-bindgen-cli@0.2.130` is faster when cargo-binstall is
+`cargo binstall wasm-bindgen-cli@0.2.131` is faster when cargo-binstall is
 available.
 
 ## Deployment
@@ -227,11 +227,11 @@ xodium.org/
 ### Tests fail to start
 
 - `wasm-bindgen-test-runner: command not found` — install `wasm-bindgen-cli`
-  0.2.130.
+  0.2.131.
 - A runner/`wasm-bindgen` version mismatch — reinstall the CLI version from
   `Cargo.lock`.
 - On Windows, use `just test`; the recipe sets `WASM_BINDGEN_BENCH_RESULT` to avoid
-  an unescaped-path bug in the 0.2.130 runner.
+  an unescaped-path bug in the 0.2.131 runner.
 
 ### Large binary size
 

@@ -311,11 +311,11 @@ hovered, and honours reduced motion. The tagline slides in once.
 - `just test` runs the wasm unit tests with `wasm-bindgen-test` under Node. It
   covers the pure helpers: ASCII merging and widths, easing curves, offset
   clamping, and colour formatting.
-- The runner is `wasm-bindgen-test-runner` from `wasm-bindgen-cli` 0.2.130,
+- The runner is `wasm-bindgen-test-runner` from `wasm-bindgen-cli` 0.2.131,
   matching the `wasm-bindgen` version in `Cargo.lock`. Install it with
-  `cargo binstall wasm-bindgen-cli@0.2.130`.
+  `cargo binstall wasm-bindgen-cli@0.2.131`.
 - On Windows, `just test` sets `WASM_BINDGEN_BENCH_RESULT` to a forward-slash path
-  because the 0.2.130 runner embeds the benchmark path unescaped in its generated
+  because the 0.2.131 runner embeds the benchmark path unescaped in its generated
   JavaScript.
 - `panic = "abort"` means a failed test aborts the instance; do not add
   `#[should_panic]` tests.

@@ -13,8 +13,8 @@ web-time = "1.1.0"
 web-sys = { version = "0.3.108", features = [ "CssStyleDeclaration", "Document", "Element", "HtmlElement", "Window" ] }
 
 [dev-dependencies]
-# Pairs with wasm-bindgen 0.2.130, matching the test runner installed in CI.
-wasm-bindgen-test = "=0.3.80"
+# Pairs with wasm-bindgen 0.2.131, matching the test runner installed in CI.
+wasm-bindgen-test = "=0.3.81"
 
 [lints.rust]
 missing_docs = "deny"
