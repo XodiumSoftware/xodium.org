@@ -73,6 +73,12 @@ These also exist as `just` recipes (`just lint`, `just fmt-check`, `just deps-ch
 `just deps-audit`, `just fonts`, `just test`, `just doc`, `just build`, `just serve`,
 `just size`, `just validate`); see `just --list`.
 
+Builds go through `sccache`, set as `rustc-wrapper` in `.cargo/config.toml`. It caches
+`cargo build`, `cargo clippy` and `cargo test` across `cargo clean`, new worktrees and the
+other gpui projects; `sccache --show-stats` reports the hit rate and `sccache --stop-server`
+releases the daemon. The wrapper needs the server running, so a build that warns it cannot
+connect wants `sccache --start-server`.
+
 ## Architecture Overview
 
 ### Entry Points
