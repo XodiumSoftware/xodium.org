@@ -170,8 +170,11 @@ jobs:
       !contains(github.event.pull_request.title, '[ci-skip]')
     needs: [lint, build]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     environment:
       name: "${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref_name }}"
+      url: ${{ github.event_name == 'pull_request' && format('https://pr-{0}.xodiumorg.pages.dev', github.event.number) || steps.deploy.outputs.deployment-url }}
     steps:
       - name: Download dist artifact
         uses: actions/download-artifact@v8
