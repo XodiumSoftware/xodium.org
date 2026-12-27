@@ -165,13 +165,13 @@ jobs:
   deploy:
     name: Deploy
     if: |
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      (github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') &&
       !contains(github.event.head_commit.message, '[ci-skip]') &&
       !contains(github.event.pull_request.title, '[ci-skip]')
     needs: [lint, build]
     runs-on: ubuntu-latest
     environment:
-      name: "${{ github.ref_name }}"
+      name: "${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref_name }}"
     steps:
       - name: Download dist artifact
         uses: actions/download-artifact@v8
@@ -185,4 +185,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=xodiumorg --branch=${{ github.ref_name }} --commit-dirty=true
+          command: pages deploy dist --project-name=xodiumorg --branch=${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref_name }} --commit-dirty=true
