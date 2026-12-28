@@ -381,10 +381,12 @@ GitHub Actions workflows in `.github/workflows/`:
   tests, Trunk build (reports the release WASM size), deploy to Cloudflare Pages
   (pushes to `main`/`dev` and manual dispatches only)
 - **enforce_pr_title.yml** — Validates PR titles follow conventional commits
-- **dependabot_automerge.yml** — Approves and enables squash auto-merge for
-  Dependabot pull requests once their checks pass
 
-CI installs the nightly toolchain pinned in `rust-toolchain.toml`.
+CI installs the nightly toolchain pinned in `rust-toolchain.toml`. Dependency
+updates are Renovate's job, configured in `.github/renovate.json` and run by the
+Mend Renovate app rather than by a workflow here. Renovate's bot holds the
+`workflows` permission that a Dependabot pull request needs, so action bumps
+that edit `.github/workflows/` can still merge themselves.
 
 ## Adding a New Section
 
