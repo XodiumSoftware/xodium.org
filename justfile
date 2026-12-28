@@ -63,4 +63,4 @@ doc:
 doc:
     $env:RUSTDOCFLAGS = "-D warnings"; cargo doc --no-deps
 
-validate: lint fmt-check deps-check test doc build
+validate: lint fmt-check deps-check deps-audit test doc build
