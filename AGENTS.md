@@ -380,7 +380,6 @@ GitHub Actions workflows in `.github/workflows/`:
 - **general.yml** — Lint (clippy + fmt + rustdoc + cargo-machete + cargo-deny), wasm
   tests, Trunk build (reports the release WASM size), deploy to Cloudflare Pages
   (pushes to `main`/`dev` and manual dispatches only)
-- **enforce_pr_title.yml** — Validates PR titles follow conventional commits
 
 CI installs the nightly toolchain pinned in `rust-toolchain.toml`. Dependency
 updates are Renovate's job, configured in `.github/renovate.json` and run by the
