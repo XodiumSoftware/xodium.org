@@ -22,7 +22,7 @@
 ### Install Trunk
 
 ```bash
-cargo install trunk
+cargo install trunk --version 0.21.14 --locked
 ```
 
 ## Build from Source
@@ -194,7 +194,7 @@ xodium.org/
 
 ### "trunk: command not found"
 
-- Install Trunk: `cargo install trunk`
+- Install Trunk: `cargo install trunk --version 0.21.14 --locked`
 - Ensure `~/.cargo/bin` is in your PATH
 
 ### Build fails with WASM errors
