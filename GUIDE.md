@@ -14,10 +14,12 @@
 ## Prerequisites
 
 - [Rust](https://rustup.rs/) (nightly, pinned in `rust-toolchain.toml` — required by `wasm_thread`; the file also requests the `rust-src` component and the `wasm32-unknown-unknown` target)
-- [Trunk](https://trunkrs.dev/) — WASM web app bundler
+- [Trunk](https://trunkrs.dev/) 0.21.14 — WASM web app bundler
+- [sccache](https://github.com/mozilla/sccache) — required by the repository's `rustc-wrapper` configuration
 - [just](https://github.com/casey/just) (optional — the task runner used below)
 - [fonttools](https://github.com/fonttools/fonttools) (optional — only to regenerate the embedded font subsets; `pip install fonttools`)
 - [Node.js](https://nodejs.org/) and [wasm-bindgen-cli](https://crates.io/crates/wasm-bindgen-cli) 0.2.131 (only for `just test`)
+- [cargo-machete](https://crates.io/crates/cargo-machete) and [cargo-deny](https://crates.io/crates/cargo-deny) (only for the dependency checks and `just validate`)
 
 ### Install Trunk
 
@@ -97,11 +99,11 @@ The same flows are available through `just`:
 ```bash
 just build      # trunk build --release
 just serve      # debug dev server
-just validate   # lint, fmt, deps, tests, rustdoc and release build
+just validate   # lint, fmt-check, deps-check, deps-audit, test, doc and build
 just deps-audit # cargo-deny license, advisory, ban and source checks
 just fonts      # regenerate the embedded Lilex subsets
 just test       # run the wasm unit tests under Node
-just smoke      # run the Firefox startup smoke test
+just smoke      # run the separate Firefox startup smoke test
 just size       # release build, then print the WASM size
 ```
 
@@ -133,11 +135,14 @@ just test
 `cargo binstall wasm-bindgen-cli@0.2.131` is faster when cargo-binstall is
 available.
 
-`just smoke` uses a standalone Rust WebDriver harness to start the release site
-in Firefox and check WASM loading, canvas initialization, browser errors, and
-same-origin asset failures. Install Firefox and geckodriver 0.37.1 first. The
-harness finds geckodriver on `PATH` or in `.tools/`; `GECKODRIVER` and
-`FIREFOX_BINARY` can override either executable path.
+`just smoke` uses a standalone Rust WebDriver harness in `tools/smoke` to start the
+release site in Firefox and check WASM loading, canvas initialization, browser errors,
+and same-origin asset failures. It is separate from `just validate` and does not use
+Node. Install Firefox and geckodriver 0.37.1 first. The harness finds geckodriver on
+`PATH` or in `.tools/`; `GECKODRIVER` and `FIREFOX_BINARY` override the corresponding
+executable paths.
+
+CI runs the same harness with Firefox 162.0.1, geckodriver 0.37.1 and Xvfb.
 
 ```bash
 just smoke
@@ -149,11 +154,11 @@ The site is automatically deployed to Cloudflare Pages via GitHub Actions.
 
 ### Automatic Deployment
 
-On every push to `main` or `dev`, and on manual workflow dispatches:
-
-1. GitHub Actions builds the site with `trunk build --release`
-2. The `dist/` directory is deployed to Cloudflare Pages
-3. The site is available at [xodium.org](https://xodium.org)
+Every push to `main` or `dev`, manual dispatch, and pull request builds the site.
+Successful runs deploy `dist/` to Cloudflare Pages: `main` updates
+[xodium.org](https://xodium.org), `dev` uses its branch deployment, and pull requests
+receive `https://pr-<number>.xodiumorg.pages.dev` previews. Manual dispatches deploy
+the selected ref.
 
 ### Manual Deployment
 
@@ -197,7 +202,8 @@ xodium.org/
 ├── Trunk.toml            # Trunk configuration
 ├── .cargo/config.toml    # Default target, threading rustflags, build-std
 ├── rust-toolchain.toml   # Pinned nightly with rust-src
-├── deny.toml             # cargo-deny license and advisory policy
+├── deny.toml             # cargo-deny policy
+├── tools/smoke/          # Standalone host-Rust Firefox smoke harness
 └── Cargo.toml            # Rust dependencies and release profile
 ```
 
@@ -267,4 +273,4 @@ still an issue, check for large dependencies in `Cargo.toml`.
 
 ---
 
-<p align="right"><a href="#readme-top">▲</a></p>
+<p align="right"><a href="#installation">▲</a></p>

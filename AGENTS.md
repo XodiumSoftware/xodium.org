@@ -5,7 +5,7 @@
 - **Name:** xodium
 - **Type:** Single-page site rendered to a canvas
 - **Framework:** GPUI (Zed's GPU-accelerated Rust UI framework), web backend
-- **Build Tool:** Trunk
+- **Build Tool:** Trunk 0.21.14
 - **Language:** Rust (Edition 2024)
 - **Toolchain:** nightly (pinned in `rust-toolchain.toml`) — required by `wasm_thread`
 - **Target:** WebAssembly (`wasm32-unknown-unknown`)
@@ -18,7 +18,7 @@
 | **Framework**  | GPUI                           | Elements, layout, `App`/`Window` |
 | **Backend**    | `gpui_platform_web` (web)      | Binds GPUI to the browser        |
 | **Renderer**   | WebGPU, WebGL fallback         | Canvas painting                  |
-| **Build Tool** | Trunk                          | WASM bundler + dev server        |
+| **Build Tool** | Trunk 0.21.14                  | WASM bundler + dev server        |
 | **Docs**       | rustdoc (via `cargo doc`)      | API documentation                |
 
 ### GPUI Resources
@@ -70,8 +70,11 @@ just test
 `cargo check` / `cargo clippy` checks the web target.
 
 These also exist as `just` recipes (`just lint`, `just fmt-check`, `just deps-check`,
-`just deps-audit`, `just fonts`, `just test`, `just doc`, `just build`, `just serve`,
-`just size`, `just validate`); see `just --list`.
+`just deps-audit`, `just fonts`, `just test`, `just smoke`, `just doc`, `just build`,
+`just serve`, `just clean`, `just size`, `just validate`); see `just --list`.
+
+`just validate` runs `lint`, `fmt-check`, `deps-check`, `deps-audit`, `test`, `doc`
+and `build`. Browser startup coverage is the separate `just smoke` recipe.
 
 Builds go through `sccache`, set as `rustc-wrapper` in `.cargo/config.toml`. It caches
 `cargo build`, `cargo clippy` and `cargo test` across `cargo clean`, new worktrees and the
@@ -170,12 +173,14 @@ Trunk.toml                     # Trunk config, incl. COOP/COEP headers
 .cargo/config.toml             # Default target, threading rustflags, build-std
 rust-toolchain.toml            # Pinned nightly with rust-src
 justfile                       # Task runner
-deny.toml                      # cargo-deny license and advisory policy
+deny.toml                      # cargo-deny policy
+tools/smoke/                   # Standalone host-Rust Firefox smoke harness
 
 assets/                        # Non-code media
 ├── fonts/                     # Lilex sources and embedded subsets
 └── static/                    # Copied to dist by index.html
     ├── favicon.svg
+    ├── security.txt
     └── _headers               # Cloudflare CSP
 ```
 
@@ -211,8 +216,6 @@ into the WASM or used by tooling, never served.
 - **Colours come from `theme.rs`.** Components reference tokens rather than hex
   literals. `gpui::rgb` is not `const`, so each token is a direct `Rgba` literal with
   `u8` suffixes, which also keeps clippy from reading the casts as precision loss.
-- **`currentColor` does not survive the port.** Anything that relied on inheriting
-  colour has a hard-coded hex or an `on_hover_color` pair instead.
 - **Fonts must be registered before the first window opens.** The web text system
   starts with an empty font database, so an unregistered family makes `cosmic-text`
   panic with `no default font found`. `main.rs` embeds the TTFs in `assets/fonts/`
@@ -226,16 +229,17 @@ into the WASM or used by tooling, never served.
 
 ### Component Patterns
 
-Components are plain functions returning `Div` (or `Icon` for icons):
+Page bands and simple components are plain functions returning `Div`; icon modules
+expose `PAYLOAD` constants that callers render through `Icon`:
 
 ```rust
 /// What the band is.
-pub fn band() -> Div {
+pub(crate) fn band() -> Div {
     div().flex().flex_col().child(..)
 }
 ```
 
-Interactive elements need an `.id(..)` for hit-testing and an `.on_click(..)`:
+Clickable elements need an `.id(..)` for hit-testing and an `.on_click(..)`:
 
 ```rust
 div()
@@ -244,8 +248,8 @@ div()
 ```
 
 `.id()` changes the type from `Div` to `Stateful<Div>`; the return type must match.
-On desktop, the pointer cursor and hover tint come from `Effect::Hover`'s
-`pointer` field; the mobile branches skip hover entirely.
+On desktop, `HoverEffect` wires the pointer cursor and eased hover state, with
+`HoverTint` supplying border and background colours; the mobile branches skip hover.
 
 **No links.** GPUI has no `<a href>`. Navigation is `cx.open_url(url)` on click.
 There is no `target="_blank"` or `rel="noopener noreferrer"`.
@@ -255,7 +259,7 @@ There is no `target="_blank"` or `rel="noopener noreferrer"`.
 1. **Trunk** builds the binary to WASM, runs `wasm-bindgen`, and copies
    `data-trunk` assets from `index.html` → `dist/`.
     - `.cargo/config.toml` enables `+atomics`, shared memory, and `-Zbuild-std`
-      because gpui-web's threaded dispatcher needs a `SharedArrayBuffer`-backed
+      because `gpui_platform_web`'s threaded dispatcher needs a `SharedArrayBuffer`-backed
       memory. Building therefore needs the nightly toolchain's `rust-src`
       component (pinned in `rust-toolchain.toml`), and the first build
       recompiles the wasm standard library.
@@ -271,8 +275,7 @@ There is no `target="_blank"` or `rel="noopener noreferrer"`.
       section, which makes `wasm-bindgen` and `wasm-opt` blind to the enabled Wasm
       features. Size reduction comes from `wasm-opt` instead (see `index.html`).
     - `panic = "abort"` is deliberately **not** set. It would kill the whole WASM
-      instance on a panic with no console trace, which is unhelpful while the
-      framework is at `0.1.0`.
+      instance on a panic with no console trace, which is unhelpful during development.
     - `index.html` sets `data-wasm-opt="z"` so Trunk runs Binaryen `wasm-opt -Oz`
       over the `wasm-bindgen` output. Trunk fetches Binaryen itself; no local
       install is needed.
@@ -282,7 +285,7 @@ There is no `target="_blank"` or `rel="noopener noreferrer"`.
 
 ### Header Band
 
-`header` draws the ASCII mark above the tagline.
+`header` draws the ASCII mark with the tagline; they stack on mobile.
 
 The mark is fitted to the band's content width: `mark_metrics` measures the `M`
 advance in `FONT_MONO`, divides by `MARK_COLUMNS`, and clamps the result to
@@ -309,8 +312,8 @@ hovered, and honours reduced motion. The tagline slides in once.
 - Tiles have no click handler of their own; the half's region owns the click.
 - Reserved tiles are transparent and dashed, marked with the ghost glyph.
 - The unannounced half dims its body.
-- Tiles fade and rise in through `Effect::TileEnter`, staggered by index; the
-  entrance honours reduced motion.
+- Tiles fade and rise in through `tile_enter`, staggered by index; the entrance
+  honours reduced motion.
 
 ## Testing
 
@@ -323,22 +326,26 @@ hovered, and honours reduced motion. The tagline slides in once.
 - On Windows, `just test` sets `WASM_BINDGEN_BENCH_RESULT` to a forward-slash path
   because the 0.2.131 runner embeds the benchmark path unescaped in its generated
   JavaScript.
-- `panic = "abort"` means a failed test aborts the instance; do not add
-  `#[should_panic]` tests.
+- The wasm test build includes `panic_abort` through `-Zbuild-std`, so a failed test
+  aborts the instance; do not add `#[should_panic]` tests.
+- `just smoke` runs the standalone host-Rust WebDriver harness in `tools/smoke`. It
+  starts a release server, drives Firefox through geckodriver, and checks canvas
+  initialization, successful WASM loading, browser errors and same-origin asset
+  failures. It needs Trunk, Firefox and geckodriver, but not Node.
 - The tests do not start a window. Verify UI behaviour manually with
   `trunk serve --release` and watch the browser console for WASM panics.
 
 ## Important Notes
 
-- **Canvas only** — the page is painted, not marked up. There is no DOM, no
+- **Canvas only** — the page is painted, not marked up. There is no DOM UI, no
   selectable text, and nothing for a crawler to index.
 - **WebGPU required** for the primary path; `WebBackendPreference::Auto` falls back
   to WebGL.
 - **Nightly toolchain** is not optional while `wasm_thread` is in the graph,
   and `rust-src` must be installed for `-Zbuild-std`. `rust-toolchain.toml` pins a
   dated nightly so CI and local builds share one compiler.
-- `assets/static/` ships `favicon.svg` and `_headers`; `index.html` copies both
-  into `dist/`. The `_headers` file carries the production CSP and the
+- `assets/static/` ships `favicon.svg`, `security.txt` and `_headers`; `index.html`
+  copies all three into `dist/`. The `_headers` file carries the production CSP and the
   COOP/COEP pair, which the shared wasm memory and WebGPU require. The CSP must
   keep `'unsafe-eval'` because `wasm_thread` evals to detect its worker context.
 
@@ -378,11 +385,15 @@ belong in the commit message.
 GitHub Actions workflows in `.github/workflows/`:
 
 - **general.yml** — Lint (clippy + fmt + rustdoc + cargo-machete + cargo-deny), wasm
-  tests, Trunk build (reports the release WASM size), deploy to Cloudflare Pages
-  (pushes to `main`/`dev` and manual dispatches only)
+  tests, a Trunk build that reports the release WASM size, a Firefox smoke test and
+  Cloudflare Pages deployment. Pushes to `main` update production, `dev` uses its
+  branch deployment, and pull requests receive `pr-<number>` previews. Manual
+  dispatches deploy the selected ref.
 
-CI installs the nightly toolchain pinned in `rust-toolchain.toml`. Dependency
-updates are Renovate's job, configured in `.github/renovate.json` and run by the
+CI installs the nightly toolchain pinned in `rust-toolchain.toml`. The build job uses
+Trunk 0.21.14 and runs the smoke harness with Firefox 162.0.1, geckodriver 0.37.1 and
+Xvfb before uploading the `dist/` artifact. Dependency updates are Renovate's job,
+configured in `.github/renovate.json` and run by the
 Mend Renovate app rather than by a workflow here. Renovate's bot holds the
 `workflows` permission that a Dependabot pull request needs, so action bumps
 that edit `.github/workflows/` can still merge themselves.
@@ -405,4 +416,6 @@ No `AGENTS.md` edit is needed unless the component joins the page layout.
 
 ## Memory System
 
-This project uses Claude Code's persistent memory in `.claude/memory/`. These files persist across sessions and different PCs. Review `MEMORY.md` for existing context about the user and project.
+Claude Code memory under `.claude/` is local and gitignored, so it is not tracked or
+shared across PCs. Keep durable project knowledge in the tracked documentation rather
+than relying on `.claude/memory/`.

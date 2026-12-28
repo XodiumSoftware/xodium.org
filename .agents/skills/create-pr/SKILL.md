@@ -35,7 +35,7 @@ Follow `.github/pull_request_template.md`:
 - `## Description` — a short paragraph or bullet list: what changed and why, with file paths in backticks. Ground it in `git diff main...HEAD`, not in memory of the session.
 - End the description with `Closes #<number>` when the PR resolves that issue. Use `Part of #<number>` for partial work. Ask for the number if it is unclear; never guess.
 - `## How Has This Been Tested?` — keep the four checkboxes and check only what actually ran:
-  - `- [x] Unit tests` when a test suite ran (the crate has no test target; leave this unchecked unless one exists),
+  - `- [x] Unit tests` when `just test` or an equivalent unit test suite ran,
   - `- [x] Integration tests` when integration-level coverage ran,
   - `- [x] Manual testing` when the page was loaded in a browser,
   - `- [x] Other (please describe)` when relying on lint, rustdoc, or the release build.
@@ -45,15 +45,22 @@ Follow `.github/pull_request_template.md`:
 
 ## Verification
 
-Run the CI suite before pushing:
+Run local validation before pushing:
 
 ```bash
 just validate
 ```
 
-It covers pedantic clippy, `cargo fmt --all -- --check`, `cargo machete`, `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps`, and `trunk build --release`. CI runs the same jobs and deploys on a push to `main` or `dev`.
+It runs `lint`, `fmt-check`, `deps-check`, `deps-audit`, `test`, `doc` and `build`.
+The Firefox smoke test is separate: `just smoke` runs the host-Rust harness in
+`tools/smoke` with Firefox and geckodriver, without Node. CI runs that harness under
+Xvfb as well as the validation checks, and creates branch or pull-request preview
+deployments; pushes to `main` update production.
 
-For a visible change, serve it with `trunk serve --release` and watch the browser console for WASM panics. A bare `trunk serve` builds a debug binary that is roughly an order of magnitude larger and makes the page appear to hang.
+For a visible change, serve it with `trunk serve --release`, watch the browser console
+for WASM panics, and run `just smoke` for automated Firefox startup coverage. A bare
+`trunk serve` builds a debug binary that is roughly an order of magnitude larger and
+makes the page appear to hang.
 
 ## Workflow
 

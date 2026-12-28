@@ -11,9 +11,9 @@ body:
   - type: textarea
     attributes:
       label: Problem
-      description: Please give a text description of how you reached the problem
+      description: Describe what happened and the steps to reproduce it
       placeholder: |
-        1. Install...
+        1. Open...
         2. Do this...
         3. Do that...
         4. Observe the error...
@@ -28,18 +28,18 @@ body:
       required: false
   - type: input
     attributes:
-      label: Version
-      description: What version are you running?
-      placeholder: DO NOT SAY "LATEST"
+      label: Browser
+      description: Which browser and version are you using?
+      placeholder: Firefox 162.0.1
     validations:
       required: true
-  - type: input
+  - type: textarea
     attributes:
-      label: Log
-      description: Paste a full log. Always use [Pastebin](https://pastebin.com/). Must not be a crash report. Must be a full log. Must not be a screenshot of a log.
-      placeholder: https://pastebin.com/...
+      label: Browser console
+      description: Paste any relevant browser console errors as text, not a screenshot.
+      placeholder: Error output...
     validations:
-      required: true
+      required: false
   - type: markdown
     attributes:
       value: "Thank you for filling out the form! We will be with you soon. Please do not ask support to review your report."

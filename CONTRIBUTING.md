@@ -4,7 +4,7 @@ Contributions are what make the open source community such an amazing place to l
 contributions you make are **greatly appreciated**.
 
 If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also open
-an issue with the tag "enhancement".
+an issue with the label "Enhancement".
 Remember to give the project a star! Thanks again!
 
 1. Fork the Project

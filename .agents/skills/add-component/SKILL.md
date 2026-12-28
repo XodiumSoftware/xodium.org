@@ -25,15 +25,16 @@ A page band is a `Div` stacked by `src/app.rs`; add it to the band tables and th
 reading order in `AGENTS.md` as well. A component that never joins the page layout
 needs no `AGENTS.md` edit.
 
-File names are lowercase snake_case; components are plain functions of the same
-name returning `Div` (or `Svg` for icons). There are no re-export barrels, so call
-sites spell the full path.
+File names are lowercase snake_case. Page bands are plain functions of the same name
+returning `Div`; reusable primitives may expose their own types. Icon modules expose a
+`PAYLOAD` const that callers render through `Icon::new`. There are no re-export barrels,
+so call sites spell the full path.
 
 ## Function shape
 
 ```rust
 /// What the band is.
-pub fn feature_card() -> Div {
+pub(crate) fn feature_card() -> Div {
     div().flex().flex_col().child(..)
 }
 ```
@@ -44,24 +45,23 @@ arguments.
 
 ## Interaction
 
-GPUI has no links and no DOM. Anything clickable needs an id and a handler, and
-`.id()` changes the type from `Div` to `Stateful<Div>`:
+GPUI has no anchor elements or DOM UI. Anything clickable needs an id and a handler,
+and `.id()` changes the type from `Div` to `Stateful<Div>`:
 
 ```rust
 div()
     .id(..)
-    .cursor_pointer()
-    .hover(|style| style.text_color(rgb(HOVER_COLOR)))
     .on_click(|_, _, cx| cx.open_url(href))
 ```
 
-Omit any of the three and the element is inert or undispatchable. There is no
-`target="_blank"` or `rel="noopener noreferrer"` to replicate.
+The id and handler activate the element; cursor and hover styling are optional. Desktop
+bands use `HoverEffect` and `HoverTint` for eased hover behaviour, while mobile branches
+skip hover. There is no `target="_blank"` or `rel="noopener noreferrer"` to replicate.
 
 ## Steps
 
 1. Create the file in the bucket above.
-2. Write the function returning `Div` or `Svg`.
+2. Write the function returning `Div`, or the icon's `PAYLOAD` const.
 3. Add rustdoc explaining purpose, and any constraint whose removal would cause a
    bug a reader could not spot locally.
 4. Register the module with `pub(crate) mod {name};` in the matching block of
