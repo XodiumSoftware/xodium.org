@@ -1,0 +1,21 @@
+[package]
+name = "xodium-smoke"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+fantoccini = { version = "0.22.2", default-features = false, features = ["rustls-tls"] }
+futures-util = "0.3.34"
+serde_json = "1.0.157"
+tokio = { version = "1.55.1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+tokio-tungstenite = "0.30.0"
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "deny"
+
+[lints.clippy]
+all = "warn"
+
+[workspace]

@@ -8,6 +8,7 @@ _default:
 
 _dist := "dist"
 _wasm := "target/wasm32-unknown-unknown/release/xodium.wasm"
+_host := `rustc --print host-tuple`
 
 lint:
     cargo clippy --all-targets --all-features -- -W clippy::pedantic -D warnings
@@ -26,6 +27,9 @@ test:
 [windows]
 test:
     $env:WASM_BINDGEN_BENCH_RESULT = "/wbg_benchmark.json"; cargo test --target wasm32-unknown-unknown
+
+smoke:
+    cargo run --locked --manifest-path tools/smoke/Cargo.toml --target {{ _host }}
 
 build:
     trunk build --release

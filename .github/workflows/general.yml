@@ -18,6 +18,10 @@ env:
   CARGO_TERM_COLOR: always
   # renovate: datasource=github-releases depName=trunk-rs/trunk
   TRUNK_VERSION: "v0.21.14"
+  FIREFOX_VERSION: "162.0.1"
+  # renovate: datasource=github-releases depName=mozilla/geckodriver
+  GECKODRIVER_VERSION: "0.37.1"
+  GECKODRIVER_SHA256: "e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e"
 
 jobs:
   lint:
@@ -154,6 +158,27 @@ jobs:
           echo "Release WASM: $wasm ($bytes bytes)"
           echo "### Release WASM" >> "$GITHUB_STEP_SUMMARY"
           echo "- \`$wasm\`: $bytes bytes" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+      - id: setup_firefox
+        name: Setup Firefox
+        uses: browser-actions/setup-firefox@c04e669ab1d810acd2530e553388c1d183d765cf # v1.6.0
+        with:
+          firefox-version: ${{ env.FIREFOX_VERSION }}
+
+      - id: install_geckodriver
+        name: Install geckodriver
+        run: |
+          archive="$RUNNER_TEMP/geckodriver.tar.gz"
+          curl -fsSL "https://github.com/mozilla/geckodriver/releases/download/v${GECKODRIVER_VERSION}/geckodriver-v${GECKODRIVER_VERSION}-linux64.tar.gz" --output "$archive"
+          echo "$GECKODRIVER_SHA256  $archive" | sha256sum --check -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+        shell: bash
+
+      - id: run_smoke_test
+        name: Run Firefox Smoke Test
+        run: cargo run --locked --manifest-path tools/smoke/Cargo.toml --target "$(rustc --print host-tuple)"
         shell: bash
 
       - name: Upload dist artifact

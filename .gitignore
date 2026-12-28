@@ -22,6 +22,10 @@
 
 # Build output
 /dist
+/tools/smoke/target
+
+# Local browser tooling
+/.tools
 
 # Issue and PR drafting scratch space
 /.issues-tmp

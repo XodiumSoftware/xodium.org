@@ -101,6 +101,7 @@ just validate   # lint, fmt, deps, tests, rustdoc and release build
 just deps-audit # cargo-deny license, advisory, ban and source checks
 just fonts      # regenerate the embedded Lilex subsets
 just test       # run the wasm unit tests under Node
+just smoke      # run the Firefox startup smoke test
 just size       # release build, then print the WASM size
 ```
 
@@ -131,6 +132,16 @@ just test
 
 `cargo binstall wasm-bindgen-cli@0.2.131` is faster when cargo-binstall is
 available.
+
+`just smoke` uses a standalone Rust WebDriver harness to start the release site
+in Firefox and check WASM loading, canvas initialization, browser errors, and
+same-origin asset failures. Install Firefox and geckodriver 0.37.1 first. The
+harness finds geckodriver on `PATH` or in `.tools/`; `GECKODRIVER` and
+`FIREFOX_BINARY` can override either executable path.
+
+```bash
+just smoke
+```
 
 ## Deployment
 
