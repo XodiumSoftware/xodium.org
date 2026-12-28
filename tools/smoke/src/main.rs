@@ -143,10 +143,24 @@ async fn start_processes(root: &Path) -> Result<Processes> {
     Ok(processes)
 }
 
-/// Opens a headless Firefox session with `BiDi` enabled.
+/// Opens a Firefox session with `BiDi` enabled.
 async fn connect_browser() -> Result<Client> {
     let mut firefox_options = serde_json::Map::new();
-    firefox_options.insert("args".into(), json!(["-headless"]));
+    let args = if env::var_os("DISPLAY").is_some() {
+        Vec::new()
+    } else {
+        vec![json!("-headless")]
+    };
+    firefox_options.insert("args".into(), Value::Array(args));
+    firefox_options.insert(
+        "prefs".into(),
+        json!({
+            "gfx.webrender.software": true,
+            "webgl.disabled": false,
+            "webgl.force-enabled": true,
+            "webgl.forbid-software": false
+        }),
+    );
     if let Some(binary) = env::var_os("FIREFOX_BINARY") {
         firefox_options.insert(
             "binary".into(),
